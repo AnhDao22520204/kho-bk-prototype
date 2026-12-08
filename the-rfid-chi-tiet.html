@@ -139,6 +139,7 @@ th.c0,th.c1{z-index:3}
    <a href="brand.html"><svg viewBox="0 0 24 24"><path d="M4 9.5L5.6 4h12.8L20 9.5M4 9.5V20h16V9.5M4 9.5c0 1.4 1.1 2.5 2.7 2.5S9.3 10.9 9.3 9.5c0 1.4 1.2 2.5 2.7 2.5s2.7-1.1 2.7-2.5c0 1.4 1.1 2.5 2.6 2.5S20 10.9 20 9.5M10 20v-4.5h4V20"/></svg>Brand</a>
    <a href="san-pham-chi-tiet.html"><svg viewBox="0 0 24 24"><path d="M3.5 7.5h17v-3h-17zM5 7.5l.7 11a2 2 0 0 0 2 1.9h8.6a2 2 0 0 0 2-1.9l.7-11M10 11.5h4"/></svg>Sản phẩm<span class="bd">25</span></a>
    <a href="the-rfid-chi-tiet.html" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M10 10v4M13 10v4M16.5 10v4"/></svg>Thẻ RFID<span class="bd">5 chờ nhập</span></a>
+   <a href="ton-kho.html"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Tồn kho</a>
    <a href="xuat-studio.html"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>Xuất studio</a>
   </nav>
  </div>
@@ -176,16 +177,16 @@ const e=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const dash=v=>v?e(v):'<span class="dash">—</span>';
 const vnd=v=>v?Number(v).toLocaleString('vi-VN')+'₫':'<span class="dash">—</span>';
 const lnk=u=>u?`<a class="lk" href="${e(u).replace(/"/g,'&quot;')}" target="_blank" rel="noopener" title="${e(u).replace(/"/g,'&quot;')}">${e(decodeURI(u.replace(/^https?:\/\//,'')))}</a>`:dash('');
-const MD=['Livestream','Minigame','Trả brand'];
+const MD=['Daily','SBE','Mega','Minigame','Trả brand','Event'];
 // Mỗi sản phẩm 1–3 thẻ. EPC, mục đích, trạng thái thẻ, mã vận đơn, thời gian gán/quét là dữ liệu minh hoạ
 const T=[];D.forEach((r,i)=>{const n=1+(i%3);for(let k=1;k<=n;k++){const out=(i%4===1&&k===2),lost=(i===11&&k===1);
- T.push({r,epc:'E2003412'+String(r[1]).padStart(14,'0')+String(k).padStart(2,'0'),md:MD[i%3],
+ T.push({r,epc:'E2003412'+String(r[1]).padStart(14,'0')+String(k).padStart(2,'0'),md:MD[i%MD.length],
  st:lost?'Thất lạc':out?'Đang mượn':'Trong kho',loc:out?'Phiên live · Studio 2':(r[18]||''),mvd:'SPXVN06'+String(r[1]).slice(-8),un:out?'Swatch trên tay host':r[20]==='Đã sử dụng'&&k===1?'Quay review cho KOL':'',
  gan:`${String(1+((i*3+k)%17)).padStart(2,'0')}/11/2026`,by:r[15]||'',scan:`${String(10+((i+k)%8)).padStart(2,'0')}/11/2026 ${8+k}:${String((i*7)%60).padStart(2,'0')}`})}});
 // hàng không gắn thẻ: 1 dòng = 1 lô, có mã nội bộ NT-… và số lượng nhập tay (dữ liệu minh hoạ)
 let ntSeq=0;const ntCode=()=>'NT-'+String(++ntSeq).padStart(4,'0');
 const mkNT=(r,qty,md,gan,by)=>({r,nt:true,code:ntCode(),qty,epc:'',md,st:'',loc:r[18]||'',mvd:'SPXVN06'+String(r[1]).slice(-8),un:'',gan,by:by||r[15]||'',scan:''});
-T.unshift(mkNT(D[2],2,'Livestream','02/12/2026'),mkNT(D[5],1,'Minigame','01/12/2026'),mkNT(D[8],3,'Trả brand','28/11/2026'));
+T.unshift(mkNT(D[2],2,'Daily · Mash Live','02/12/2026'),mkNT(D[5],1,'Minigame','01/12/2026'),mkNT(D[8],3,'Trả brand','28/11/2026'));
 // hàng không thẻ vừa nhập từ form (?mode=nt)
 try{JSON.parse(sessionStorage.getItem('sfNoTag')||'[]').forEach(x=>{const r=D.find(d=>String(d[1])===String(x.item));if(r)T.unshift(mkNT(r,x.qty,x.md,x.at,x.by))})}catch(_){}
 const KC={LUCKY:'#8C5A2B',MIN:'#D9661F',MIT:'#5B6472'};
@@ -218,7 +219,7 @@ const pd=x=>{const m=String(x||'').match(/(\d{2})\/(\d{2})\/(\d{4})/);return m?n
 const TODAY=(d=>(d.setHours(0,0,0,0),d))(new Date()),DAY=864e5;
 function okF(t){let d;
  if(F.st&&t.st!==F.st)return false;if(F.brand&&t.r[5]!==F.brand)return false;if(F.kho&&t.r[15]!==F.kho)return false;
- if(F.loc&&!String(t.loc).includes(F.loc))return false;if(F.nganh&&t.r[6]!==F.nganh)return false;if(F.nhan&&t.md!==F.nhan)return false;
+ if(F.loc&&!String(t.loc).includes(F.loc))return false;if(F.nganh&&t.r[6]!==F.nganh)return false;if(F.nhan&&String(t.md).split(' · ')[0]!==F.nhan)return false;
  if(F.hsd!==''&&!((d=pd(t.r[19]))&&(d-TODAY)/DAY<=+F.hsd))return false;   // hạn dùng còn ≤ N ngày (hoặc đã hết)
  if(F.scan!==''&&!((d=pd(t.scan))&&(TODAY-d)/DAY>=+F.scan))return false;  // lần quét gần nhất cách đây ≥ N ngày
  return true}

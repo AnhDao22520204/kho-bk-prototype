@@ -232,6 +232,7 @@ main{padding:12px 28px 66px}
    <a href="brand.html"><svg viewBox="0 0 24 24"><path d="M4 9.5L5.6 4h12.8L20 9.5M4 9.5V20h16V9.5M4 9.5c0 1.4 1.1 2.5 2.7 2.5S9.3 10.9 9.3 9.5c0 1.4 1.2 2.5 2.7 2.5s2.7-1.1 2.7-2.5c0 1.4 1.1 2.5 2.6 2.5S20 10.9 20 9.5M10 20v-4.5h4V20"/></svg>Brand</a>
    <a href="san-pham-chi-tiet.html"><svg viewBox="0 0 24 24"><path d="M3.5 7.5h17v-3h-17zM5 7.5l.7 11a2 2 0 0 0 2 1.9h8.6a2 2 0 0 0 2-1.9l.7-11M10 11.5h4"/></svg>Sản phẩm<span class="bd">25</span></a>
    <a href="the-rfid-chi-tiet.html" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M10 10v4M13 10v4M16.5 10v4"/></svg>Thẻ RFID<span class="bd">5 chờ nhập</span></a>
+   <a href="ton-kho.html"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Tồn kho</a>
    <a href="xuat-studio.html"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>Xuất studio</a>
   </nav>
  </div>
@@ -294,10 +295,15 @@ main{padding:12px 28px 66px}
     </div>
     <div class="f"><label>Mục đích sử dụng <b>*</b></label>
      <div class="seg" id="purpose">
-     <button type="button" class="on"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>Livestream</button>
-     <button type="button"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1.5-3-5-3-5-.5S12 8 12 8zm0 0c1.5-3 5-3 5-.5S12 8 12 8z"/></svg>Minigame</button>
-     <button type="button"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Trả brand</button>
-     </div></div>
+     <button type="button" class="on" data-k="daily">Daily</button>
+     <button type="button" data-k="sbe">SBE</button>
+     <button type="button" data-k="mega">Mega</button>
+     <button type="button" data-k="mini">Minigame</button>
+     <button type="button" data-k="tra">Trả brand</button>
+     <button type="button" data-k="event">Event</button>
+     <button type="button" data-k="none">Chưa xác định</button>
+     </div>
+     <div class="psub" id="purSub"></div></div>
     <div class="hint2 nth" id="ntHint" hidden>Hàng không thẻ: vị trí và trạng thái ra/vào kho phải cập nhật tay.</div>
    </div></section>
 
@@ -417,6 +423,13 @@ aside nav a.ssub{padding-top:7px;padding-bottom:7px;padding-left:20px;font-size:
  .bar .act .btn{flex:1;justify-content:center;height:46px;font-size:14px}
  #fToast{bottom:130px!important;max-width:calc(100vw - 28px)}
 }
+/* mục đích sử dụng: 7 nhóm + lựa chọn con */
+#purpose{grid-template-columns:repeat(4,1fr)}
+.psub{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.psub:empty{display:none}
+.psub button{height:30px;padding:0 12px;border:1px solid #E6E3DB;border-radius:999px;background:#fff;font:400 12.5px 'Roboto';color:#374151;cursor:pointer}
+.psub button.on{background:#FFF5CC;border-color:#F5C400;color:#1F2937;font-weight:500}
+.psub small{color:var(--mut);font-size:12px}
+@media (max-width:760px){#purpose{grid-template-columns:repeat(2,1fr)}#purpose button:last-child{grid-column:1/-1}.psub button{height:28px;font-size:12px}}
 </style>
 <script>
 function toggleRo(b){const o=document.getElementById('ro').classList.toggle('open');b.classList.toggle('open',o);b.firstChild.textContent=o?'Thu gọn ':'Xem đủ thông tin '}
@@ -485,7 +498,7 @@ function save(){
  if(NT){const p=P[picked],qty=Math.floor(+$('sl').value);
   // ghi lại để trang Thẻ RFID hiện dòng KHÔNG THẺ (minh hoạ bằng sessionStorage)
   try{const a=JSON.parse(sessionStorage.getItem('sfNoTag')||'[]');
-   a.push({item:p.item,sp:p.sp,qty,md:document.querySelector('#purpose .on').textContent.trim(),kv:$('kvuc').value,at:fmt(new Date()),by:FROM==='cho'?'Khang':'Anh Đào'});
+   a.push({item:p.item,sp:p.sp,qty,md:purVal(),kv:$('kvuc').value,at:fmt(new Date()),by:FROM==='cho'?'Khang':'Anh Đào'});
    sessionStorage.setItem('sfNoTag',JSON.stringify(a))}catch(_){}
   location.href=ORIGIN+'?nt='+qty+'&sp='+encodeURIComponent(p.sp);return}
  const ep=selT.map(i=>TAGS[i][0]),p=P[picked];
@@ -496,8 +509,13 @@ function save(){
  const btn=document.getElementById('saveBtn');btn.disabled=true;btn.textContent='Đang lưu…';
  location.href=ORIGIN+'?done='+ep.length+'&sp='+encodeURIComponent(p.sp);return}
 // segmented
+// mục đích sử dụng: nhóm chính + lựa chọn con (Daily, Mega) hoặc ghi chú
+const PSUB={daily:['Mash Live','Icon','Uppor'],mega:['Đầu tháng','Giữa tháng','Cuối tháng']},PNOTE={sbe:'Phiên live độc quyền',mini:'Xuất quà cho người trúng minigame',tra:'Hàng sẽ trả lại brand',none:'Chọn sau · hàng nằm trong nhóm “chưa rõ mục đích” của báo cáo'};
+function drawPsub(i){const k=document.querySelector('#purpose .on').dataset.k,el=document.getElementById('purSub'),o=PSUB[k];el.innerHTML=o?o.map((x,j)=>`<button type="button" class="${j===(i||0)?'on':''}">${x}</button>`).join(''):PNOTE[k]?`<small>${PNOTE[k]}</small>`:''}
+const purVal=()=>{const m=document.querySelector('#purpose .on').textContent.trim(),s=document.querySelector('#purSub .on');return s?m+' · '+s.textContent:m};
+document.getElementById('purSub').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b))});
 function seg(id,cb){const el=document.getElementById(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');cb&&cb(b)})}
-seg('purpose');
+seg('purpose',()=>drawPsub());drawPsub();
 // tình trạng nhận: chọn nhiều; "Còn nguyên" đứng một mình
 const stEl=document.getElementById('st');
 stEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
