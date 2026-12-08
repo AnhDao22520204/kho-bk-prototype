@@ -107,6 +107,17 @@ main{flex:1;min-width:0;padding:12px 28px 70px}
 .name input{height:40px;font-size:14.5px;padding-left:38px}
 .name .sic{position:absolute;left:13px;top:32px}
 .name .hint{font-size:11.5px;color:#9CA3AF}
+/* phân loại = sản phẩm con của 1 thẻ */
+.plc{margin-left:auto;font-weight:400;color:var(--mut);font-size:12px}
+.plh,.plr{display:grid;grid-template-columns:112px minmax(0,1fr) 84px 30px;gap:6px;align-items:center}
+.plh{font-size:11px;color:#9CA3AF;padding:0 2px}.plh span:nth-child(3){text-align:center}
+.plh.hide{display:none}
+.pl{display:flex;flex-direction:column;gap:6px}.pl:empty{display:none}
+.plr code{align-self:stretch;display:flex;align-items:center;padding:0 8px;border:1px solid #E6E3DB;border-radius:10px;background:#F7F7F5;color:#4B5563;font:500 11.5px ui-monospace,Consolas,monospace;white-space:nowrap;overflow:hidden}
+.plr .q{text-align:center;padding:0 6px}
+.plr .x{width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:#9CA3AF;font-size:17px;line-height:1;cursor:pointer}
+.plr .x:hover{background:#FEF2F2;color:#DC2626}
+.pladd .btn{flex:none}
 .sug{position:absolute;top:64px;left:0;right:0;background:#fff;border:1px solid #E5E7EB;border-radius:12px;box-shadow:0 12px 28px rgba(0,0,0,.12);z-index:10;display:none;overflow:hidden}
 .sug.show{display:block}
 .sug div{display:flex;gap:10px;align-items:center;padding:8px 12px;cursor:pointer}.sug div:hover{background:#FAF8F2}
@@ -277,7 +288,11 @@ main{padding:12px 28px 66px}
      <div class="kv"><span>Giá gốc</span><b data-k="gg">—</b></div><div class="kv"><span>Giá deal</span><b data-k="gd">—</b></div><div class="kv"><span>Link sản phẩm</span><b data-k="link">—</b></div>
     </div>
     <button type="button" class="rotg" onclick="toggleRo(this)">Xem đủ thông tin <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
-    <div class="f"><label>Phân loại (màu/size)</label><input data-k="pl" placeholder="30ml, Đỏ 03"></div>
+    <div class="f" id="fPl"><label>Phân loại · sản phẩm con<small class="plc" id="plc"></small></label>
+     <div class="plh" id="plh"><span>Mã con · tự sinh</span><span>Phân loại</span><span>Số lượng</span><span></span></div>
+     <div class="pl" id="plList"></div>
+     <div class="lnk pladd"><input id="plIn" placeholder="2mm, 6mm, 8mm…" onkeydown="if(event.key==='Enter'){event.preventDefault();addPl()}"><button class="btn gh" type="button" onclick="addPl()">＋ Thêm</button></div>
+     <small class="hint">Sản phẩm lớn chỉ dán 1 thẻ. Mỗi phân loại bên trong là 1 sản phẩm con, hệ thống tự sinh mã. Nhập nhiều phân loại cùng lúc thì cách nhau bằng dấu phẩy; cùng phân loại thì tăng số lượng.</small></div>
     <div class="f"><label>Ghi chú</label><input id="noteOther" placeholder="Thông tin khác cho người dùng hàng…"></div>
    </div></section>
   </div>
@@ -408,6 +423,8 @@ aside nav a.ssub{padding-top:7px;padding-bottom:7px;padding-left:20px;font-size:
  .g2{grid-template-columns:1fr}
  .g2.gdt{grid-template-columns:1fr 1fr}
  .lnk{flex-direction:column}.lnk input{flex:none}
+ .lnk.pladd{flex-direction:row}.lnk.pladd input{flex:1;min-width:0}
+ .plh,.plr{grid-template-columns:96px minmax(0,1fr) 58px 30px}.plr code{font-size:11px;padding:0 6px}
  .lnk .btn{justify-content:center}
  .seg button{font-size:12.5px;gap:5px;padding:0 4px}
  .seg.st{grid-template-columns:repeat(2,1fr)}
@@ -507,6 +524,18 @@ function save(){
   sessionStorage.setItem('sfAssigned',JSON.stringify([...a,...ep.map(x=>({epc:x,sp:p.sp,by:FROM==='cho'?'Khang':'Anh Đào',at}))]))}catch(_){}
  const btn=document.getElementById('saveBtn');btn.disabled=true;btn.textContent='Đang lưu…';
  location.href=ORIGIN+'?done='+ep.length+'&sp='+encodeURIComponent(p.sp);return}
+// phân loại = sản phẩm con: 1 thẻ cho sản phẩm lớn, mỗi phân loại là 1 mã con tự sinh
+let PL=[],plSeq=0;
+const plBase=()=>picked!=null&&P[picked]?P[picked].sp:'SP-mới',plEsc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function drawPl(){const b=plBase(),tot=PL.reduce((a,x)=>a+x.q,0);
+ document.getElementById('plList').innerHTML=PL.map((x,i)=>`<div class="plr"><code title="Mã con tự sinh">${b}-${String(x.s).padStart(2,'0')}</code><input value="${plEsc(x.n)}" placeholder="Tên phân loại" oninput="PL[${i}].n=this.value"><input class="q" type="number" min="1" value="${x.q}" title="Số lượng" onchange="setPlQ(${i},this.value)"><button type="button" class="x" title="Bỏ sản phẩm con này" onclick="PL.splice(${i},1);drawPl()">×</button></div>`).join('');
+ document.getElementById('plh').classList.toggle('hide',!PL.length);
+ document.getElementById('plc').textContent=PL.length?PL.length+' mã con · '+tot+' món':'Không có thì để trống'}
+function setPlQ(i,v){PL[i].q=Math.max(1,Math.floor(+v)||1);drawPl()}
+function addPl(){const el=document.getElementById('plIn'),a=el.value.split(/[,;\n]/).map(s=>s.trim()).filter(Boolean);if(!a.length){el.focus();return}
+ a.forEach(n=>{const m=n.match(/^(.+?)\s+[x×*]\s*(\d+)$/i),nm=m?m[1].trim():n,q=m?Math.max(1,+m[2]):1,o=PL.find(x=>x.n.toLowerCase()===nm.toLowerCase());if(o)o.q+=q;else PL.push({n:nm,q,s:++plSeq})});
+ el.value='';drawPl();el.focus()}
+drawPl();
 // segmented
 // mục đích sử dụng: nhóm chính + lựa chọn con (Daily, Mega) hoặc ghi chú
 const PSUB={daily:['Mash Live','Icon','Uppor']},PNOTE={sbe:'Phiên live độc quyền',mini:'Xuất quà cho người trúng minigame',tra:'Hàng sẽ trả lại brand'};
@@ -561,6 +590,7 @@ function fill(i){const p=P[i];picked=i;document.querySelector('.quick').classLis
   if(el.tagName==='B'){el.className=v?'':'em';el.innerHTML=roV(el.dataset.k,v);return}
   if(v){el.value=v;el.classList.add('auto');n++}});
  if(p.img&&!imgs.length){imgs.push(p.img);draw()}
+ if(p.pl&&!PL.length)PL.push({n:p.pl,q:1,s:++plSeq});drawPl();
  hideS()}
 // giá trị trong bảng chỉ đọc
 const escH=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
