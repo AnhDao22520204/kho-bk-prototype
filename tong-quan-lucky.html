@@ -189,25 +189,25 @@ tr:nth-child(2) td{border-top:0}
 .dw-toast{display:none;flex-basis:100%;margin:2px 0 0;font-size:12px;color:var(--good);text-align:center}.dw-toast.on{display:block}
 td .mt{color:var(--mut)}td small.sub{display:block;color:var(--mut);font-size:11px;margin-top:2px;white-space:nowrap}th{white-space:nowrap}
 /* bộ lọc "Hết hạn trong N ngày" ở tab Sắp hết hạn */
-.xbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:-2px 0 12px}
+.xbar{display:flex;align-items:flex-end;flex-wrap:wrap;gap:14px;margin:-2px 0 12px}
+.xf{display:flex;flex-direction:column;gap:5px}
 .xd{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
-.xd input{height:34px;padding:0 10px;border:1px solid #E4E0D8;border-radius:10px;background:#fff;font:400 13px 'Roboto';color:var(--ink)}
+.xd input{height:36px;padding:0 10px;border:1px solid #E4E0D8;border-radius:10px;background:#fff;font:400 13px 'Roboto';color:var(--ink)}
 .xd input:focus{outline:none;border-color:#CFC8BB;box-shadow:0 0 0 3px rgba(205,173,105,.25)}
 .dd-menu li.sep{margin-top:4px;position:relative}.dd-menu li.sep::before{content:'';position:absolute;left:6px;right:6px;top:-3px;border-top:1px solid #EFEDE7}
-.xbar .xl,.xbar .xc{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;border:1px solid #E4E0D8;border-radius:10px;background:#fff;font-size:12.5px;color:var(--ink);cursor:pointer;user-select:none}
-.xc:hover{background:#F8F6F1}
+.xbar .xl{font-size:12px;color:var(--mut);line-height:1.2}
+.xbar .xc{display:inline-flex;align-items:center;gap:8px;height:36px;font-size:12.5px;color:var(--ink);cursor:pointer;user-select:none}
 .xc input{width:15px;height:15px;margin:0;accent-color:#232325;cursor:pointer}
-.xc:has(input:checked){border-color:#232325;background:#F8F6F1}
-.xc:has(input:focus-visible){box-shadow:0 0 0 3px rgba(205,173,105,.35)}
-.xbtn{margin-left:auto;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border:1px solid #E4E0D8;border-radius:10px;background:#fff;font:500 12.5px 'Roboto';color:var(--ink);cursor:pointer}
+.xc input:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(205,173,105,.35)}
+.xbtn{margin-left:auto;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border:1px solid #E4E0D8;border-radius:10px;background:#fff;font:500 12.5px 'Roboto';color:var(--ink);cursor:pointer}
 .xbtn:hover,.xbtn:focus-visible{background:#F8F6F1;border-color:#CFC8BB;outline:none}
 .xbtn:disabled{opacity:.45;cursor:default;background:#fff}
-.xn{font-size:12px;color:var(--mut)}
+.xn{font-size:12px;color:var(--mut);line-height:36px}
 .dd{position:relative}
-.dd-btn{display:flex;align-items:center;gap:10px;height:34px;padding:0 4px 0 12px;min-width:128px;border:1px solid #E4E0D8;border-radius:10px;background:#fff;font:400 13px 'Roboto';color:var(--ink);cursor:pointer}
+.dd-btn{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px 0 14px;min-width:168px;border:1px solid #E4E0D8;border-radius:10px;background:#fff;font:400 13px 'Roboto';color:var(--ink);cursor:pointer}
 .dd-btn .v{flex:1;text-align:left;color:#8A867E}
 .dd-btn .u{font-weight:700;color:#5C5A55}
-.dd-btn i{width:26px;height:26px;border-radius:7px;background:#ECE7DF;color:#5C5A55;display:grid;place-items:center;font-style:normal}
+.dd-btn i{color:#5C5A55;display:grid;place-items:center;font-style:normal;margin-left:6px}
 .dd.open .dd-btn,.dd-btn:focus-visible{border-color:#CFC8BB;outline:none;box-shadow:0 0 0 3px rgba(205,173,105,.25)}
 .dd-menu{display:none;position:absolute;top:calc(100% + 6px);left:0;min-width:100%;list-style:none;margin:0;padding:6px;background:#fff;border:1px solid #ECE8E1;border-radius:12px;box-shadow:0 10px 28px rgba(30,25,10,.12);z-index:20}
 .dd.open .dd-menu{display:block}
@@ -382,7 +382,7 @@ const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 const fromIso=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const inHsd=d=>hsdMode==='range'?(!hsdFrom||d>=fromIso(hsdFrom))&&(!hsdTo||d<=fromIso(hsdTo)):days(d)<=hsdN;
 const hsdTxt=()=>hsdMode==='range'?[hsdFrom&&'từ '+fd(fromIso(hsdFrom)),hsdTo&&'đến '+fd(fromIso(hsdTo))].filter(Boolean).join(' ')||'trong khoảng đã chọn':`trong ${hsdN} ngày tới`;
-const hsdBar=n=>{const RG=hsdMode==='range';return `<div class="xbar"><span class="xl">${RG?'Hết hạn':'Hết hạn trong'}</span><div class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false"><span class="v">${RG?'Khoảng ngày':hsdN}</span>${RG?'':'<span class="u">ngày</span>'}<i>${CHEV}</i></button><ul class="dd-menu" role="listbox">${HSD_OPT.map(v=>{const on=!RG&&v===hsdN;return `<li role="option" tabindex="-1" data-v="${v}" class="${on?'on':''}" aria-selected="${on}">${v}<span>ngày</span></li>`}).join('')}<li role="option" tabindex="-1" data-v="range" class="sep ${RG?'on':''}" aria-selected="${RG}">Chọn khoảng ngày…</li></ul></div>${RG?`<label class="xd">từ <input type="date" id="hsdFrom" value="${hsdFrom}" max="${hsdTo}"></label><label class="xd">đến <input type="date" id="hsdTo" value="${hsdTo}" min="${hsdFrom}"></label>`:''}<label class="xc"><input type="checkbox" id="hsdOpenOnly" ${hsdOpen?'checked':''}>Chỉ hàng đã mở bao bì</label><span class="xn">· ${n} sản phẩm</span><button type="button" class="xbtn" id="hsdExport"${n?'':' disabled'} title="Tải toàn bộ ${n} sản phẩm đang lọc về file Excel"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Xuất Excel</button></div>`};
+const hsdBar=n=>{const RG=hsdMode==='range';return `<div class="xbar"><div class="xf"><span class="xl">${RG?'Hết hạn':'Hết hạn trong'}</span><div class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false"><span class="v">${RG?'Khoảng ngày':hsdN}</span>${RG?'':'<span class="u">ngày</span>'}<i>${CHEV}</i></button><ul class="dd-menu" role="listbox">${HSD_OPT.map(v=>{const on=!RG&&v===hsdN;return `<li role="option" tabindex="-1" data-v="${v}" class="${on?'on':''}" aria-selected="${on}">${v}<span>ngày</span></li>`}).join('')}<li role="option" tabindex="-1" data-v="range" class="sep ${RG?'on':''}" aria-selected="${RG}">Chọn khoảng ngày…</li></ul></div></div>${RG?`<label class="xd">từ <input type="date" id="hsdFrom" value="${hsdFrom}" max="${hsdTo}"></label><label class="xd">đến <input type="date" id="hsdTo" value="${hsdTo}" min="${hsdFrom}"></label>`:''}<label class="xc"><input type="checkbox" id="hsdOpenOnly" ${hsdOpen?'checked':''}>Chỉ hàng đã mở bao bì</label><button type="button" class="xbtn" id="hsdExport"${n?'':' disabled'} title="Tải toàn bộ ${n} sản phẩm đang lọc về file Excel"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Xuất Excel</button></div>`};
 const leftBadge=n=>n<0?`<span class="st c">Đã hết hạn</span>`:`<span class="st ${n<=90?'c':n<=180?'w':'g'}">${n<=90?'⚠ ':''}${n} ngày</span>`;
 // mỗi tab hiện 5 dòng gấp nhất; "Xem thêm" mở thêm 10 dòng, "Thu gọn" về lại 5
 let aN=5;
