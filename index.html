@@ -174,6 +174,10 @@ function parse(){
  return s?[s,Math.min(+(m[2]||0),s.st.length-1)]:[S.find(x=>x.id==='tq'),0];
 }
 let lastSrc='';
+// ép trình duyệt lấy lại file từ máy chủ (bỏ qua bộ nhớ đệm); mở bằng file:// thì bỏ qua
+const fresh=u=>fetch(u.split('#')[0],{cache:'reload'}).then(()=>{},()=>{});
+// làm mới sẵn mọi màn (link trong prototype nhảy sang màn khác cũng ra bản mới)
+[...new Set(S.flatMap(s=>s.st.map(x=>x[1].split(/[?#]/)[0])))].forEach(fresh);
 function go(force){
  [cur,si]=parse();
  const src=cur.st[si][1];
@@ -185,7 +189,8 @@ function go(force){
   try{const w=fr.contentWindow,[p,h]=src.split('#');
    if(!force&&w&&/^(admin|xuat-studio)\.html/.test(p)&&w.location.pathname.endsWith('/'+p.split('?')[0])&&w.location.search===(p.includes('?')?'?'+p.split('?')[1]:'')&&h!==undefined){w.location.hash=h;$('load').classList.add('off');return}
   }catch(e){}
-  fr.src=src}
+  // tải bản mới nhất của màn này trước khi mở, để không dính bản cũ trong bộ nhớ đệm của trình duyệt (GitHub Pages cho giữ 10 phút)
+  fresh(src).then(()=>{if(lastSrc===src)fr.src=src})}
  const a=$('nav').querySelector('a.on');if(a)a.scrollIntoView({block:'nearest'});
 }
 function setRoute(id,i){const h='#/'+id+(i?'/'+i:'');if(location.hash!==h)location.hash=h;else go()}
