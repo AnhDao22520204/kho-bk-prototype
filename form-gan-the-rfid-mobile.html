@@ -309,7 +309,6 @@ main{padding:12px 28px 66px}
      <button type="button" data-k="mini">Minigame</button>
      <button type="button" data-k="tra">Trả brand</button>
      <button type="button" data-k="event">Event</button>
-     <button type="button" data-k="none">Chưa xác định</button>
      </div>
      <div class="psub" id="purSub"></div></div>
     <div class="hint2 nth" id="ntHint" hidden>Hàng không thẻ: vị trí và trạng thái ra/vào kho phải cập nhật tay.</div>
@@ -576,12 +575,12 @@ body.nt .mrow2{grid-template-columns:1fr;margin-top:0}
  #fToast{bottom:64px!important}
 }
 /* mục đích sử dụng: 7 nhóm + lựa chọn con */
-#purpose{grid-template-columns:repeat(4,1fr)}
+#purpose{grid-template-columns:repeat(3,1fr)}
 .psub{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.psub:empty{display:none}
 .psub button{height:30px;padding:0 12px;border:1px solid #E6E3DB;border-radius:999px;background:#fff;font:400 12.5px 'Roboto';color:#374151;cursor:pointer}
 .psub button.on{background:#FFF5CC;border-color:#F5C400;color:#1F2937;font-weight:500}
 .psub small{color:var(--mut);font-size:12px}
-@media (max-width:760px){#purpose{grid-template-columns:repeat(2,1fr)}#purpose button:last-child{grid-column:1/-1}.psub button{height:28px;font-size:12px}}
+@media (max-width:760px){#purpose{grid-template-columns:repeat(2,1fr)}.psub button{height:28px;font-size:12px}}
 </style>
 <script>
 function toggleRo(b){const o=document.getElementById('ro').classList.toggle('open');b.classList.toggle('open',o);b.firstChild.textContent=o?'Thu gọn ':'Xem đủ thông tin '}
@@ -707,7 +706,7 @@ function save(){
  fToast(`Đã gán <b style="color:#F5C400;font-weight:500">${ep.length} thẻ</b> vào ${p.sp}`)}
 // segmented
 // mục đích sử dụng: nhóm chính + lựa chọn con (Daily, Mega) hoặc ghi chú
-const PSUB={daily:['Mash Live','Icon','Uppor'],mega:['Đầu tháng','Giữa tháng','Cuối tháng']},PNOTE={sbe:'Phiên live độc quyền',mini:'Xuất quà cho người trúng minigame',tra:'Hàng sẽ trả lại brand',none:'Chọn sau · hàng nằm trong nhóm “chưa rõ mục đích” của báo cáo'};
+const PSUB={daily:['Mash Live','Icon','Uppor']},PNOTE={sbe:'Phiên live độc quyền',mini:'Xuất quà cho người trúng minigame',tra:'Hàng sẽ trả lại brand'};
 function drawPsub(i){const k=document.querySelector('#purpose .on').dataset.k,el=document.getElementById('purSub'),o=PSUB[k];el.innerHTML=o?o.map((x,j)=>`<button type="button" class="${j===(i||0)?'on':''}">${x}</button>`).join(''):PNOTE[k]?`<small>${PNOTE[k]}</small>`:''}
 const purVal=()=>{const m=document.querySelector('#purpose .on').textContent.trim(),s=document.querySelector('#purSub .on');return s?m+' · '+s.textContent:m};
 document.getElementById('purSub').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b))});

@@ -234,7 +234,7 @@ const P=D.map((r,i)=>{const tg=T.filter(t=>t.r===r&&!t.nt),nt=T.filter(t=>t.r===
  const days=i===7?388:i===13?290:i%5===0?97+i*3:12+((i*7)%55);      // số ngày đã lưu kho
  const back=i%4===3;                                              // vừa nhận lại từ studio
  const last=stu?['m','−1','Xuất studio · PX-0312-01',ago(2)]:muon?['m','−1','Cho mượn · KM-0088',ago(5)]:back?['p','+1','Nhận lại từ studio',ago(1)]:['p','+'+(inK+nt),'Nhập kho',ago(days)];
- return {r,i,ton:inK+nt,nt,inK,stu,muon,lost,days,last,md:(tg[0]||T.find(t=>t.r===r)||{}).md||'Chưa xác định'}});
+ return {r,i,ton:inK+nt,nt,inK,stu,muon,lost,days,last,md:(tg[0]||T.find(t=>t.r===r)||{}).md||'—'}});
 let KF='all',Q='',AGE=0;
 const inStock=P.filter(p=>p.ton>0);
 function drawK(){const RET={LUCKY:2,MIN:6,MIT:4};
