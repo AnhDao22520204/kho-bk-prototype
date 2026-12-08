@@ -215,8 +215,30 @@ const D=[["462006215", "45662488099", "ad54960d-c59b-4a42-b926-5f22e898e035", "�
 .sm{height:30px;padding:0 10px;border:1px solid #E5E7EB;border-radius:8px;background:#fff;font:500 12px 'Roboto';color:#374151;cursor:pointer;white-space:nowrap}.sm:hover{background:#FAF8F2;border-color:#C9C5BC}
 .sm.g{border-color:#16A34A;color:#0F7A47}
 tr.hit td{background:#FFF3C4!important;animation:hitf 1.6s ease-out}@keyframes hitf{0%,35%{background:#FFE58A}100%{background:#FFF3C4}}
-tr.wait td:first-child{box-shadow:inset 3px 0 0 #DC2626}
+tr.rw td:first-child{box-shadow:inset 3px 0 0 #DC2626}
 .closed{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;background:#F3F4F6;color:#374151;margin-top:14px;font-size:13px}
+ /* sản phẩm con: sản phẩm lớn dán 1 thẻ, quét thẻ rồi chọn món con mang đi */
+ .kidl{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;color:#374151}
+ .kidl code{padding:1px 6px;border-radius:6px;background:#F1EFEA;color:#4B5563;font:500 11px ui-monospace,Consolas,monospace}
+ .kidl b{font-weight:600;color:#111}
+ .chip.kid.on{cursor:pointer}
+ .kmod{position:fixed;inset:0;z-index:60;background:rgba(20,20,24,.45);display:grid;place-items:center;padding:20px}
+ .kmod[hidden]{display:none}
+ .kbox{width:min(540px,100%);max-height:86vh;display:flex;flex-direction:column;background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden}
+ .kh{display:flex;gap:12px;align-items:center;padding:16px 18px;border-bottom:1px solid #ECEAE4}
+ .kh .th{width:44px;height:44px;border-radius:10px;background:#F3F4F6;overflow:hidden;flex:none}.kh .th img{width:100%;height:100%;object-fit:cover}
+ .kh b{display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kh small{color:var(--mut);font-size:12px}
+ .kh .x{margin-left:auto;flex:none}
+ .kt{display:flex;align-items:center;justify-content:space-between;padding:12px 18px 6px;font-size:12.5px;color:#374151;font-weight:500}
+ .kl{padding:4px 10px 8px;overflow:auto}
+ .kr{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:10px;cursor:pointer}
+ .kr:hover{background:#FAF8F2}.kr.off{cursor:not-allowed}.kr.off .kn,.kr.off input{opacity:.5}
+ .kr input{width:17px;height:17px;accent-color:#1C1D21;flex:none}
+ .kn{flex:1;min-width:0}.kn b{display:block;font-weight:500;font-size:13.5px}.kn small{font:11px ui-monospace,Consolas,monospace;color:#8A8F98}
+ .kq{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#6B7280;flex:none}
+ .kq button{width:26px;height:26px;border:1px solid #E5E7EB;border-radius:8px;background:#fff;cursor:pointer;color:#374151}
+ .kq b{min-width:18px;text-align:center;color:#111;font-weight:600}
+ .kf{display:flex;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid #ECEAE4;font-size:13px;color:#374151}.kf .sp{margin-left:auto}
 </style>
 
 <!-- ===== DANH SÁCH PHIẾU ===== -->
@@ -281,6 +303,13 @@ tr.wait td:first-child{box-shadow:inset 3px 0 0 #DC2626}
   <tbody id="dRows"></tbody></table></div>
   <div class="empty2" id="dEmpty" hidden>Không có món nào</div></div>
 </section>
+<!-- ===== CHỌN SẢN PHẨM CON (thẻ của sản phẩm lớn) ===== -->
+<div class="kmod" id="kMod" hidden><div class="kbox" role="dialog" aria-modal="true" aria-labelledby="kName">
+ <div class="kh"><div class="th" id="kTh"></div><div style="min-width:0"><b id="kName"></b><small id="kSub"></small></div><button class="x" type="button" title="Đóng" onclick="kidClose()">×</button></div>
+ <div class="kt">Chọn sản phẩm con mang ra studio<button class="sm" type="button" onclick="kidAll()">Chọn tất cả</button></div>
+ <div class="kl" id="kList"></div>
+ <div class="kf"><span id="kSum"></span><span class="sp"></span><button class="btn" type="button" onclick="kidClose()">Hủy</button><button class="btn p" type="button" onclick="kidOk()">Thêm vào phiếu</button></div>
+</div></div>
 <div class="toast" id="toast" hidden></div>
 
 <script>
@@ -295,6 +324,9 @@ const today=()=>{const d=new Date();return pad(d.getDate())+'/'+pad(d.getMonth()
 const U=[];D.forEach((r,i)=>{const n=1+(i%3);for(let k=1;k<=n;k++)U.push({epc:'E2003412'+String(r[1]).padStart(14,'0')+String(k).padStart(2,'0'),i})});
 const uOf=epc=>U.find(u=>u.epc===epc);
 const epcs=(i,ks)=>ks.map(k=>'E2003412'+String(D[i][1]).padStart(14,'0')+pad(k));
+// sản phẩm con (minh hoạ, cùng mã với trang Thẻ RFID): sản phẩm lớn dán 1 thẻ = thẻ đầu tiên của sản phẩm; mỗi phân loại có 1 mã con tự sinh
+const CH={0:['SP-0202',[['#03 Rosy Beige',1],['#05 Mauve',2],['#07 Brick',1],['#09 Hip Brown',1]]],5:['SP-0208',[['#01 Natural',1],['#02 Mint',1],['#03 Peach',2]]],6:['SP-0211',[['#01 Neutral',2],['#02 Cool',1],['#03 Warm',1]]],13:['SP-0215',[['Hương Sweet Floral',2],['Hương Fresh Citrus',1]]]};
+const KID={};Object.entries(CH).forEach(([i,[sp,a]])=>{KID[epcs(+i,[1])[0]]=a.map(([n,q],k)=>({c:sp+'-'+pad(k+1),n,q}))});
 // deal list của phiên Live Mega (từ file Admin import)
 const DEALS=[{id:'d1212',name:'Deal list Live Mega 12.12',file:'deal_live_1212.xlsx · import 01/12/2026',items:[[0,1],[1,2],[2,2],[5,1],[9,1],[12,1],[16,2],[21,1]]}];
 const it=(epc,out,back,res)=>({epc,i:uOf(epc).i,out,back:back||'',res:res||''});
@@ -309,10 +341,13 @@ const SEED=[
  {id:'PX-2811-02',st:'ST5',date:'28/11/2026',from:'10:00',to:'12:00',by:'Mít',closed:true,
   items:[it(epcs(24,[1])[0],'09:30','12:10','back'),it(epcs(11,[1])[0],'09:30','12:10','back'),it(epcs(15,[1])[0],'09:31','12:11','back'),it(epcs(7,[2])[0],'09:31','12:12','back')]},
 ];
+// phiếu mẫu: món nào là thẻ của sản phẩm lớn thì thay bằng các sản phẩm con đã chọn mang đi [vị trí mã con, số lượng]
+const SEEDKID={'PX-0312-01':{0:[[1,1],[3,1]],5:[[0,1]]},'PX-0212-01':{6:[[0,1],[1,1]]},'PX-3011-01':{13:[[0,1]]}};
+SEED.forEach(p=>{p.items=p.items.flatMap(x=>{const kd=KID[x.epc],pk=(SEEDKID[p.id]||{})[x.i];return kd&&pk?pk.map(([k,q])=>({...x,ch:{c:kd[k].c,n:kd[k].n},qty:q})):[x]})});
 // phiếu tạo mới trong phiên làm việc (minh hoạ bằng sessionStorage)
-let PX;try{PX=JSON.parse(sessionStorage.getItem('sfPX')||'null')}catch(_){}
+let PX;try{PX=JSON.parse(sessionStorage.getItem('sfPX2')||'null')}catch(_){}
 if(!Array.isArray(PX))PX=SEED;
-const save=()=>{try{sessionStorage.setItem('sfPX',JSON.stringify(PX))}catch(_){}};
+const save=()=>{try{sessionStorage.setItem('sfPX2',JSON.stringify(PX))}catch(_){}};
 const stName=c=>(STUDIOS.find(s=>s[0]===c)||[c,c])[1];
 const stFloor=c=>(STUDIOS.find(s=>s[0]===c)||[])[2]||'';
 const cnt=p=>{const c={all:p.items.length,back:0,wait:0,brand:0,lost:0};p.items.forEach(x=>{const n=x.qty||1;c[x.res||'wait']+=1});return c};
@@ -324,10 +359,13 @@ const pState=p=>{const c=cnt(p);return c.lost?['Thất lạc','p-lost']:!c.wait?
 const prog=p=>{const c=cnt(p),w=k=>(c[k]/c.all*100).toFixed(1)+'%';return `<div class="prog"><div class="tr"><i class="b" style="width:${w('back')}"></i><i class="p" style="width:${w('brand')}"></i><i class="l" style="width:${w('lost')}"></i></div><span>${c.back+c.brand}/${c.all}</span></div>`};
 const RES={back:['Đã về','p-back'],wait:['Chưa về','p-wait'],brand:['Trả brand thẳng','p-brand'],lost:['Thất lạc','p-lost']};
 // thẻ đang nằm trong phiếu chưa chốt và chưa về = không có trong kho
-const busy=()=>{const s=new Set();PX.forEach(p=>{if(!p.closed)p.items.forEach(x=>{if(x.epc&&!x.res)s.add(x.epc)})});return s};
+const busy=()=>{const s=new Set();PX.forEach(p=>{if(!p.closed)p.items.forEach(x=>{if(x.epc&&!x.res&&!x.ch)s.add(x.epc)})});return s};
+// số lượng 1 mã con đang ở ngoài kho (chưa về, trả brand thẳng hoặc thất lạc) + phiếu đang giữ
+const kidOut=(epc,c)=>{let n=0,w='';PX.forEach(p=>p.items.forEach(x=>{if(x.epc===epc&&x.ch&&x.ch.c===c&&x.res!=='back'){n+=x.qty||1;w=p.id}}));return{n,w}};
+const kidLeft=epc=>KID[epc].reduce((a,k)=>a+Math.max(0,k.q-kidOut(epc,k.c).n),0);
 function toast(h){const el=$('toast');el.innerHTML=h;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,3600)}
 const Y=h=>`<b style="color:#F5C400;font-weight:500">${h}</b>`;
-const prCell=(x,extra)=>{const r=D[x.i];return `<div class="pr"><div class="th">${r[12]?`<img src="${e(r[12])}" alt="">`:''}</div><div style="min-width:0"><div class="nm">${e(r[3])}</div>${x.epc?`<div class="epc"><i>EPC</i>${x.epc}</div>`:`<div class="epc nt"><i>KHÔNG THẺ</i><span class="qty">SL ${x.qty}</span></div>`}${extra||''}</div></div>`};
+const prCell=(x,extra)=>{const r=D[x.i];return `<div class="pr"><div class="th">${r[12]?`<img src="${e(r[12])}" alt="">`:''}</div><div style="min-width:0"><div class="nm">${e(r[3])}</div>${x.epc?`<div class="epc"><i>EPC</i>${x.epc}</div>`:`<div class="epc nt"><i>KHÔNG THẺ</i><span class="qty">SL ${x.qty}</span></div>`}${x.ch?`<div class="kidl"><code>${x.ch.c}</code>${e(x.ch.n)}<b>× ${x.qty||1}</b></div>`:''}${extra||''}</div></div>`};
 const locOf=i=>{const r=D[i];return `${KHO_NAME[r[15]]||'—'} · ${r[18]==='G'?'Lầu G':'Lầu 6'}`};
 
 /* ---------- danh sách ---------- */
@@ -365,9 +403,10 @@ function drawNew(){
  let miss=0;
  if(deal){$('nDealName').textContent='· '+deal.name+' ('+deal.file+')';
   $('nDealRows').innerHTML=deal.items.map(([i,need])=>{const got=N.picks.filter(x=>x.i===i).reduce((a,x)=>a+(x.qty||1),0);miss+=Math.max(0,need-got);
-   const ch=U.filter(u=>u.i===i).map(u=>`<button type="button" class="chip ${picked.has(u.epc)?'on':B.has(u.epc)?'busy':''}" data-epc="${u.epc}" title="${B.has(u.epc)&&!picked.has(u.epc)?'Đang ở phiếu khác, chưa về kho':u.epc}">…${u.epc.slice(-6)}</button>`).join('');
+   const ch=U.filter(u=>u.i===i).map(u=>{const kd=KID[u.epc],on=picked.has(u.epc),bz=kd?!kidLeft(u.epc):B.has(u.epc);
+     return `<button type="button" class="chip ${on?'on':bz?'busy':''}${kd?' kid':''}" data-epc="${u.epc}" title="${kd?(bz&&!on?'Sản phẩm con đã xuất hết':kd.length+' sản phẩm con · bấm để chọn'):bz&&!on?'Đang ở phiếu khác, chưa về kho':u.epc}">…${u.epc.slice(-6)}${kd?' · '+kd.length+' con':''}</button>`}).join('');
    return `<tr><td>${prCell({i,epc:'x'}).replace(/<div class="epc">.*?<\/div>/,'')}</td><td>${locOf(i)}</td><td class="need">${need}</td><td class="${got>=need?'ok':'miss'}">${got}${got>=need?' ✓':' · thiếu '+(need-got)}</td><td><div class="chips">${ch}</div></td></tr>`}).join('')}
- $('nPickRows').innerHTML=N.picks.map((x,k)=>`<tr><td>${prCell(x)}</td><td>${locOf(x.i)}</td><td>${deal&&!inDeal(x.i)?'<span class="warn">Ngoài deal list</span>':''}</td><td style="text-align:right"><button class="x" type="button" title="Bỏ khỏi phiếu" data-rm="${k}">×</button></td></tr>`).join('');
+ $('nPickRows').innerHTML=N.picks.map((x,k)=>`<tr><td>${prCell(x)}</td><td>${locOf(x.i)}</td><td>${deal&&!inDeal(x.i)?'<span class="warn">Ngoài deal list</span>':''}</td><td style="text-align:right;white-space:nowrap">${x.ch?`<button class="sm" type="button" data-ed="${x.epc}" style="margin-right:6px">Chọn lại</button>`:''}<button class="x" type="button" title="Bỏ khỏi phiếu" data-rm="${k}">×</button></td></tr>`).join('');
  $('nPickEmpty').hidden=N.picks.length>0;
  const tot=N.picks.reduce((a,x)=>a+(x.qty||1),0),out=deal?N.picks.filter(x=>!inDeal(x.i)).length:0;
  $('nPickN').textContent=N.picks.length?'· '+tot+' món':'';
@@ -376,10 +415,11 @@ function drawNew(){
 }
 $('nDeal').onchange=ev=>{N.deal=ev.target.value;drawNew()};
 $('nSt').onchange=()=>$('fSt').classList.remove('err');
-$('nDealRows').onclick=ev=>{const c=ev.target.closest('.chip');if(c&&!c.classList.contains('on')&&!c.classList.contains('busy'))scanNew(c.dataset.epc)};
-$('nPickRows').onclick=ev=>{const b=ev.target.closest('[data-rm]');if(b){N.picks.splice(+b.dataset.rm,1);drawNew()}};
+$('nDealRows').onclick=ev=>{const c=ev.target.closest('.chip');if(!c)return;const kid=c.classList.contains('kid'),on=c.classList.contains('on');if(kid?(on||!c.classList.contains('busy')):(!on&&!c.classList.contains('busy')))scanNew(c.dataset.epc)};
+$('nPickRows').onclick=ev=>{const ed=ev.target.closest('[data-ed]');if(ed){kidOpen(ed.dataset.ed);return}const b=ev.target.closest('[data-rm]');if(b){N.picks.splice(+b.dataset.rm,1);drawNew()}};
 function scanNew(epc){
  const u=uOf(epc);if(!u){toast(`Không tìm thấy thẻ ${Y('…'+epc.slice(-6))} trong kho`);return}
+ if(KID[epc]){kidOpen(epc);return}
  if(N.picks.some(x=>x.epc===epc)){toast(`Thẻ ${Y('…'+epc.slice(-6))} đã có trong phiếu`);return}
  if(busy().has(epc)){toast(`Thẻ ${Y('…'+epc.slice(-6))} đang ở phiếu khác, chưa về kho`);return}
  N.picks.unshift({epc,i:u.i});drawNew();
@@ -387,6 +427,31 @@ function scanNew(epc){
  if(deal&&!deal.items.some(d=>d[0]===u.i))toast(`⚠ ${Y(e(D[u.i][3]).slice(0,40)+'…')} không có trong deal list · vẫn thêm vào phiếu, bấm × để bỏ`);
  else toast(`Đã thêm ${Y('…'+epc.slice(-6))} vào phiếu`);
 }
+/* ---------- chọn sản phẩm con của thẻ sản phẩm lớn ---------- */
+let K=null;
+function kidOpen(epc){const u=uOf(epc),r=D[u.i];
+ const rows=KID[epc].map(k=>{const o=kidOut(epc,k.c),mine=N.picks.find(x=>x.epc===epc&&x.ch&&x.ch.c===k.c);return{c:k.c,n:k.n,q:k.q,max:Math.max(0,k.q-o.n),sel:mine?mine.qty:0,w:o.w}});
+ if(!rows.some(x=>x.max)){toast(`Sản phẩm con của thẻ ${Y('…'+epc.slice(-6))} đã xuất hết, chưa về kho`);return}
+ K={epc,i:u.i,rows};
+ $('kTh').innerHTML=r[12]?`<img src="${e(r[12])}" alt="">`:'';$('kName').textContent=r[3];
+ $('kSub').textContent=`Thẻ …${epc.slice(-6)} · ${rows.length} sản phẩm con · ${locOf(u.i)}`;
+ kidDraw();$('kMod').hidden=false}
+function kidDraw(){
+ $('kList').innerHTML=K.rows.map((x,k)=>{const off=!x.max;return `<label class="kr ${off?'off':''}"><input type="checkbox" data-k="${k}" ${x.sel?'checked':''} ${off?'disabled':''}><span class="kn"><b>${e(x.n)}</b><small>${x.c}</small></span>`+
+  (off?`<span class="warn">Không còn trong kho · ${x.w}</span>`:x.max>1?`<span class="kq"><button type="button" data-d="-1" data-k="${k}">−</button><b>${x.sel}</b><button type="button" data-d="1" data-k="${k}">＋</button>/ ${x.max}${x.max<x.q?' còn trong kho':''}</span>`:`<span class="kq">${x.max<x.q?'còn 1 trong kho':'× 1'}</span>`)+'</label>'}).join('');
+ const n=K.rows.filter(x=>x.sel).length,t=K.rows.reduce((a,x)=>a+x.sel,0);$('kSum').innerHTML=n?`Đã chọn <b style="font-weight:600">${n} sản phẩm con · ${t} món</b>`:'Chưa chọn sản phẩm con nào'}
+$('kList').onclick=ev=>{const b=ev.target.closest('[data-d]');if(!b)return;ev.preventDefault();const x=K.rows[+b.dataset.k];x.sel=Math.min(x.max,Math.max(0,x.sel+ +b.dataset.d));kidDraw()};
+$('kList').onchange=ev=>{const c=ev.target.closest('input[type=checkbox]');if(!c)return;const x=K.rows[+c.dataset.k];x.sel=c.checked?(x.sel||1):0;kidDraw()};
+function kidAll(){K.rows.forEach(x=>{x.sel=x.max});kidDraw()}
+function kidClose(){$('kMod').hidden=true;K=null;$('nScan').focus()}
+function kidOk(){const sel=K.rows.filter(x=>x.sel);if(!sel.length){toast('Chưa chọn sản phẩm con nào');return}
+ const{epc,i}=K;N.picks=N.picks.filter(x=>!(x.epc===epc&&x.ch));
+ sel.slice().reverse().forEach(x=>N.picks.unshift({epc,i,ch:{c:x.c,n:x.n},qty:x.sel}));
+ const t=sel.reduce((a,x)=>a+x.sel,0),deal=DEALS.find(d=>d.id===N.deal);kidClose();drawNew();
+ if(deal&&!deal.items.some(d=>d[0]===i))toast(`⚠ ${Y(e(D[i][3]).slice(0,40)+'…')} không có trong deal list · vẫn thêm vào phiếu, bấm × để bỏ`);
+ else toast(`Đã thêm ${Y(sel.length+' sản phẩm con · '+t+' món')} của thẻ ${Y('…'+epc.slice(-6))} vào phiếu`)}
+$('kMod').onclick=ev=>{if(ev.target===$('kMod'))kidClose()};
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('kMod').hidden)kidClose()});
 function toggleNT(){$('ntRow').classList.toggle('show')}
 function addNT(){const i=+$('ntSp').value,q=Math.max(1,Math.floor(+$('ntQty').value)||1);N.picks.unshift({epc:'',i,qty:q});$('ntRow').classList.remove('show');drawNew();toast(`Đã thêm ${Y(q+' món không thẻ')}`)}
 function createPX(){
@@ -421,7 +486,7 @@ function drawDetail(){
   if(!p.closed&&!x.res)a=`<button class="sm g" data-a="back" data-k="${k}">Đã về</button><button class="sm" data-a="brand" data-k="${k}">Trả brand thẳng</button>`;
   else if(!p.closed)a=`<button class="sm" data-a="undo" data-k="${k}">Hoàn tác</button>`;
   else if(x.res==='lost')a=`<button class="sm g" data-a="found" data-k="${k}">Báo đã tìm thấy</button>`;
-  return `<tr class="${x.epc&&x.epc===HIT?'hit':''} ${!x.res&&!p.closed?'wait':''}" data-epc="${x.epc}"><td>${prCell(x)}</td><td>${locOf(x.i)}</td><td>${x.out}</td><td>${x.back||'<span class="dash">—</span>'}</td><td><span class="pill ${r[1]}">${r[0]}</span></td><td><div class="rowact">${a}</div></td></tr>`}).join('');
+  return `<tr class="${x.epc&&x.epc===HIT?'hit':''} ${!x.res&&!p.closed?'rw':''}" data-epc="${x.epc}"><td>${prCell(x)}</td><td>${locOf(x.i)}</td><td>${x.out}</td><td>${x.back||'<span class="dash">—</span>'}</td><td><span class="pill ${r[1]}">${r[0]}</span></td><td><div class="rowact">${a}</div></td></tr>`}).join('');
  $('dEmpty').hidden=L.length>0;
 }
 $('dTabs').onclick=ev=>{const b=ev.target.closest('button');if(b){DT=b.dataset.k;drawDetail()}};
@@ -429,6 +494,11 @@ $('dRows').onclick=ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const
  if(a==='back'){x.res='back';x.back=now()}else if(a==='brand'){x.res='brand';x.back=''}else if(a==='undo'){x.res='';x.back=''}else if(a==='found'){x.res='back';x.back=now()+' (tìm thấy)'}
  HIT='';save();drawDetail();if(a==='found')toast(`Đã chuyển về ${Y('Trong kho')}`)};
 function scanDetail(epc){
+ const kids=CUR.items.filter(x=>x.epc===epc&&x.ch);
+ if(kids.length){const w=kids.filter(x=>!x.res);if(!w.length){toast(`Sản phẩm con của thẻ ${Y('…'+epc.slice(-6))} đã xử lý hết`);return}
+  const t=now();w.forEach(x=>{x.res='back';x.back=t});HIT=epc;if(DT!=='all'&&DT!=='back')DT='all';save();drawDetail();
+  toast(`Đã nhận về ${Y(w.length+' sản phẩm con')} của thẻ ${Y('…'+epc.slice(-6))} · còn ${cnt(CUR).wait} món chưa về · thiếu món nào thì bấm Hoàn tác ở dòng đó`);
+  const tr=document.querySelector(`#dRows tr[data-epc="${epc}"]`);if(tr)tr.scrollIntoView({behavior:'smooth',block:'center'});return}
  const k=CUR.items.findIndex(x=>x.epc===epc);
  if(k<0){toast(`Thẻ ${Y('…'+epc.slice(-6))} không thuộc phiếu ${CUR.id}`);return}
  const x=CUR.items[k];if(x.res==='back'){toast(`Thẻ ${Y('…'+epc.slice(-6))} đã về kho lúc ${x.back}`);return}
@@ -442,7 +512,7 @@ function closePX(){const c=cnt(CUR);
  toast(c.wait?`Đã chốt phiên · ${Y(c.wait+' món')} chuyển sang Thất lạc`:'Đã chốt phiên · hàng về đủ')}
 
 /* ---------- ô quét + máy quét kiểu bàn phím ---------- */
-const onScan=v=>{v=v.trim().toUpperCase();if(!v)return;if(!$('vNew').hidden)scanNew(v);else if(!$('vDetail').hidden&&CUR&&!CUR.closed)scanDetail(v)};
+const onScan=v=>{v=v.trim().toUpperCase();if(!v||!$('kMod').hidden)return;if(!$('vNew').hidden)scanNew(v);else if(!$('vDetail').hidden&&CUR&&!CUR.closed)scanDetail(v)};
 [['nScan'],['dScan']].forEach(([id])=>$(id).addEventListener('keydown',ev=>{if(ev.key==='Enter'){onScan(ev.target.value);ev.target.value=''}}));
 {let kb='',kt=0;document.addEventListener('keydown',ev=>{if(ev.target.closest&&ev.target.closest('input,textarea,select'))return;
  const t=Date.now();if(t-kt>1500)kb='';kt=t;
@@ -452,7 +522,7 @@ const onScan=v=>{v=v.trim().toUpperCase();if(!v)return;if(!$('vNew').hidden)scan
 /* ---------- điều hướng ---------- */
 function route(){
  const h=location.hash.slice(1);$('vList').hidden=$('vNew').hidden=$('vDetail').hidden=true;
- if(h==='new'){$('vNew').hidden=false;initNew();document.title='SampleFlow - Tạo phiếu xuất studio'}
+ if(h==='new'){$('vNew').hidden=false;initNew();document.title='SampleFlow - Tạo phiếu xuất studio';if(new URLSearchParams(location.search).has('kid'))kidOpen(Object.keys(KID)[0])} // ?kid=1: mở sẵn hộp chọn sản phẩm con (cho mục lục prototype)
  else if(h.startsWith('px=')&&(CUR=PX.find(p=>p.id===decodeURIComponent(h.slice(3))))){DT=cnt(CUR).wait&&!CUR.closed?'all':'all';HIT='';$('vDetail').hidden=false;drawDetail();document.title='SampleFlow - '+CUR.id}
  else{$('vList').hidden=false;drawList();document.title='SampleFlow - Xuất studio'}
  window.scrollTo(0,0);
