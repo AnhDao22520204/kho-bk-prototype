@@ -525,9 +525,9 @@ function save(){
 // phân loại = sản phẩm con: 1 thẻ cho sản phẩm lớn, mỗi phân loại là 1 sản phẩm con (mã con sinh khi lưu, hiện ở chi tiết thẻ)
 let PL=[],plSeq=0;
 const plEsc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function drawPl(){const tot=PL.reduce((a,x)=>a+x.q,0);
+function drawPl(){
  document.getElementById('plList').innerHTML=PL.map((x,i)=>`<div class="plr"><input value="${plEsc(x.n)}" placeholder="Tên phân loại" oninput="PL[${i}].n=this.value"><input class="q" type="number" min="1" value="${x.q}" title="Số lượng" onchange="setPlQ(${i},this.value)"><button type="button" class="x" title="Bỏ sản phẩm con này" onclick="PL.splice(${i},1);drawPl()">×</button></div>`).join('');
- document.getElementById('plc').textContent=PL.length?PL.length+' sản phẩm con · '+tot+' món':'Không có thì để trống'}
+ document.getElementById('plc').textContent=PL.length?'':'Không có thì để trống'}
 function setPlQ(i,v){PL[i].q=Math.max(1,Math.floor(+v)||1);drawPl()}
 function addPl(){const el=document.getElementById('plIn'),qe=document.getElementById('plQ'),q0=Math.max(1,Math.floor(+qe.value)||1),a=el.value.split(/[,;\n]/).map(s=>s.trim()).filter(Boolean);if(!a.length){el.focus();return}
  a.forEach(n=>{const m=n.match(/^(.+?)\s+[x×*]\s*(\d+)$/i),nm=m?m[1].trim():n,q=m?Math.max(1,+m[2]):q0,o=PL.find(x=>x.n.toLowerCase()===nm.toLowerCase());if(o)o.q+=q;else PL.push({n:nm,q,s:++plSeq})});
