@@ -1,0 +1,311 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Danh sách demo – Kho mẫu BeyondK</title>
+<style>
+body{font-family:Arial,sans-serif;font-size:11pt;color:#111;max-width:900px;margin:32px auto;padding:0 20px;line-height:1.45}
+.tip{background:#FFF3C4;border-radius:8px;padding:10px 14px;margin-bottom:20px;font-size:10pt}
+h1{font-size:20pt}h2{font-size:15pt;margin-top:24px}h3{font-size:12.5pt}
+table{border-collapse:collapse;width:100%;margin:8px 0 14px}
+th,td{border:1px solid #BFBFBF;padding:6px 8px;vertical-align:top;text-align:left}
+th{background:#F2F2F2;font-weight:bold}
+td:first-child{white-space:nowrap}
+</style></head><body>
+<div class="tip">Cách dán vào Google Docs: bấm <b>Ctrl + A</b> rồi <b>Ctrl + C</b> trên trang này, sang Google Docs bấm <b>Ctrl + V</b>. Tiêu đề và bảng giữ nguyên định dạng. (Khung vàng này cũng được copy, xoá đi sau khi dán.)</div>
+<h1>Danh sách demo – Kho mẫu BeyondK</h1>
+<p>Mỗi flow gồm các trường hợp cần demo. Cột "Prototype" cho biết bản prototype hiện tại đã có phần đó chưa.</p>
+<ul>
+<li><strong>Có</strong>: đã làm trong prototype, demo được.</li>
+<li><strong>Một phần</strong>: có dữ liệu hoặc cài đặt, nhưng chưa có màn hình thao tác đầy đủ.</li>
+<li><strong>Cần kiểm tra</strong>: có thể đã có, cần mở prototype xem lại trước buổi demo.</li>
+<li><strong>Chưa có</strong>: chưa làm.</li>
+</ul>
+<h2>1. Admin upload file deal list cho phiên live</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Trường hợp</th>
+<th>Kết quả mong đợi</th>
+<th>Prototype</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.1</td>
+<td>Upload file hợp lệ (shop + PIC + deal list)</td>
+<td>Xem trước dữ liệu, bấm import, sản phẩm và shop xuất hiện trong hệ thống</td>
+<td>Có</td>
+</tr>
+<tr>
+<td>1.2</td>
+<td>File thiếu cột bắt buộc (Shop ID, Tên shop, …)</td>
+<td>Báo lỗi, chỉ rõ cột thiếu, không import</td>
+<td>Cần kiểm tra</td>
+</tr>
+<tr>
+<td>1.3</td>
+<td>Trùng Shop ID + Item ID với file trước</td>
+<td>Lấy dữ liệu của file mới</td>
+<td>Có</td>
+</tr>
+<tr>
+<td>1.4</td>
+<td>Gán PIC chính / PIC phụ theo shop</td>
+<td>PIC thấy và sửa được dữ liệu shop mình phụ trách</td>
+<td>Có</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Brand giao hàng → quản kho (Phụng) nhận → nhập liệu</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Trường hợp</th>
+<th>Kết quả mong đợi</th>
+<th>Prototype</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2.1</td>
+<td>Hàng có trong deal list: quét thẻ → tìm sản phẩm → lưu</td>
+<td>Thông tin sản phẩm tự điền từ deal list, thẻ được gán</td>
+<td>Có</td>
+</tr>
+<tr>
+<td>2.2</td>
+<td>Nhiều món cùng một sản phẩm</td>
+<td>Gán nhiều thẻ cùng một thông tin trong một lần lưu</td>
+<td>Có</td>
+</tr>
+<tr>
+<td>2.3</td>
+<td>Hàng không có trong deal list</td>
+<td>PIC nhập tay thông tin sản phẩm mới</td>
+<td>Cần kiểm tra</td>
+</tr>
+<tr>
+<td>2.4</td>
+<td>Hàng không gắn thẻ RFID</td>
+<td>Nhập theo số lượng, hiện là dòng "Không thẻ" trong danh sách</td>
+<td>Có</td>
+</tr>
+<tr>
+<td>2.5</td>
+<td>Hàng lỗi: móp, thiếu phụ kiện, đã dùng thử, hư hỏng</td>
+<td>Bắt buộc ghi chú tình trạng, chụp ảnh sản phẩm</td>
+<td>Có</td>
+</tr>
+<tr>
+<td>2.6</td>
+<td>Bấm Lưu khi thiếu trường bắt buộc</td>
+<td>Ô thiếu báo đỏ, không lưu</td>
+<td>Có</td>
+</tr>
+<tr>
+<td>2.7</td>
+<td>Hàng cận date</td>
+<td>Lọc được theo "Hết hạn trong vòng … ngày"</td>
+<td>Có</td>
+</tr>
+<tr>
+<td>2.8</td>
+<td>Brand giao thiếu / thừa so với deal list</td>
+<td>Hệ thống báo chênh lệch</td>
+<td>Chưa có</td>
+</tr>
+</tbody>
+</table>
+<h2>3. Xuất kho đi Live Mega theo file deal list</h2>
+<h3>3.1 Xuất đi live</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Trường hợp</th>
+<th>Kết quả mong đợi</th>
+<th>Prototype</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.1.1</td>
+<td>Soạn hàng theo deal list</td>
+<td>Danh sách món cần lấy, món nào đủ, món nào thiếu</td>
+<td>Chưa có</td>
+</tr>
+<tr>
+<td>3.1.2</td>
+<td>Quét thẻ xuất, chọn "Live Mega"</td>
+<td>Trạng thái thành Đang live, ghi vị trí studio</td>
+<td>Một phần</td>
+</tr>
+<tr>
+<td>3.1.3</td>
+<td>Quét nhầm món không có trong deal list</td>
+<td>Cảnh báo, không cho xuất hoặc yêu cầu xác nhận</td>
+<td>Chưa có</td>
+</tr>
+<tr>
+<td>3.1.4</td>
+<td>Hàng không thẻ</td>
+<td>Xuất theo số lượng</td>
+<td>Chưa có</td>
+</tr>
+</tbody>
+</table>
+<h3>3.2 Sau live: trả ngược sản phẩm về kho</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Trường hợp</th>
+<th>Kết quả mong đợi</th>
+<th>Prototype</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.2.1</td>
+<td>Quét nhận lại hàng về kho</td>
+<td>Trạng thái về Trong kho</td>
+<td>Có (nút Trả về kho)</td>
+</tr>
+<tr>
+<td>3.2.2</td>
+<td>Đối chiếu số đã xuất với số đã về</td>
+<td>Hiện món chưa về</td>
+<td>Chưa có</td>
+</tr>
+<tr>
+<td>3.2.3</td>
+<td>Món chưa về → báo thất lạc, sau đó tìm thấy</td>
+<td>Thất lạc → Trong kho</td>
+<td>Có (Báo thất lạc / Báo đã tìm thấy)</td>
+</tr>
+<tr>
+<td>3.2.4</td>
+<td>Món đã dùng hoặc hư sau live</td>
+<td>Cập nhật tình trạng sử dụng</td>
+<td>Cần kiểm tra</td>
+</tr>
+</tbody>
+</table>
+<h3>3.3 Sau live: trả sản phẩm về cho brand</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Trường hợp</th>
+<th>Kết quả mong đợi</th>
+<th>Prototype</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.3.1</td>
+<td>Tạo yêu cầu trả shop</td>
+<td>Có danh sách món trả cho từng shop</td>
+<td>Một phần</td>
+</tr>
+<tr>
+<td>3.3.2</td>
+<td>Quét xuất trả brand, nhập mã vận đơn</td>
+<td>Trạng thái "Đã rời kho · Trả brand"</td>
+<td>Một phần</td>
+</tr>
+</tbody>
+</table>
+<h2>4. Xuất kho đi live daily (khác)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Trường hợp</th>
+<th>Kết quả mong đợi</th>
+<th>Prototype</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4.1</td>
+<td>Xuất lẻ, không theo deal list, mục đích "Live Daily"</td>
+<td>Trạng thái Đang live</td>
+<td>Một phần (chỉ có lựa chọn ở Admin)</td>
+</tr>
+<tr>
+<td>4.2</td>
+<td>Trả về kho cuối ngày</td>
+<td>Trạng thái về Trong kho</td>
+<td>Có (nút Trả về kho)</td>
+</tr>
+<tr>
+<td>4.3</td>
+<td>Quá hạn mà chưa trả</td>
+<td>Cảnh báo cho quản kho</td>
+<td>Chưa có</td>
+</tr>
+</tbody>
+</table>
+<h2>5. Xuất kho cho KOL mượn + KOL tạo request (khác)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Trường hợp</th>
+<th>Kết quả mong đợi</th>
+<th>Prototype</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5.1</td>
+<td>KOL tạo yêu cầu mượn qua link riêng</td>
+<td>Yêu cầu gửi tới quản kho</td>
+<td>Một phần (có link mượn ở Admin)</td>
+</tr>
+<tr>
+<td>5.2</td>
+<td>Vượt giới hạn số lượng / số ngày mượn</td>
+<td>Không gửi được yêu cầu</td>
+<td>Có (cấu hình ở Admin)</td>
+</tr>
+<tr>
+<td>5.3</td>
+<td>Quản kho duyệt / từ chối yêu cầu</td>
+<td>KOL nhận kết quả</td>
+<td>Cần kiểm tra</td>
+</tr>
+<tr>
+<td>5.4</td>
+<td>Quét xuất cho mượn</td>
+<td>Trạng thái "Đang cho mượn", có hạn trả</td>
+<td>Một phần (có dữ liệu mẫu)</td>
+</tr>
+<tr>
+<td>5.5</td>
+<td>KOL trả hàng</td>
+<td>Quét nhận, trạng thái về Trong kho</td>
+<td>Có (nút Trả về kho)</td>
+</tr>
+<tr>
+<td>5.6</td>
+<td>Quá hạn chưa trả</td>
+<td>Nhắc KOL và quản kho</td>
+<td>Cần kiểm tra</td>
+</tr>
+<tr>
+<td>5.7</td>
+<td>KOL bị khoá</td>
+<td>Không tạo được yêu cầu</td>
+<td>Có</td>
+</tr>
+</tbody>
+</table>
+<h2>Gợi ý khi demo</h2>
+<ul>
+<li><strong>Đi theo một sản phẩm từ đầu đến cuối</strong>, ví dụ MOOD BLUR BALM STICK: có trong deal list (flow 1) → brand giao, gắn thẻ (flow 2) → xuất Live Mega, về kho, trả brand (flow 3). Người xem dễ theo hơn là nhảy giữa nhiều sản phẩm.</li>
+<li><strong>Đổi vai trò khi demo</strong>: Super Admin (flow 1) → Quản kho Phụng (flow 2, 3, 4) → KOL (flow 5). Như vậy thấy luôn phần phân quyền.</li>
+<li><strong>Mở trang Tổng quan sau mỗi flow</strong> để thấy số liệu đã thay đổi.</li>
+<li><strong>Phần chưa có trong prototype</strong> (lớn nhất): màn hình quét xuất kho theo deal list và màn hình đối chiếu sau live. Cần làm thêm trước buổi demo, hoặc trình bày bằng lời và flow chart.</li>
+</ul>
+</body></html>

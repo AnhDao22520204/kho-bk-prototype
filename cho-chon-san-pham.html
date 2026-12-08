@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>SampleFlow - Chờ chọn sản phẩm</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+:root{--side:#1C1D21;--yel:#F5C400;--cream:#FFFBEA;--line:#EFEDE8;--mut:#6B7280;--ink:#1F2937}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Roboto',sans-serif;background:#fff;color:var(--ink);font-size:12.5px;-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+.app{display:flex;min-height:100vh}
+/* ===== Sidebar (giống don-vi-cua-toi.html) ===== */
+aside{width:240px;flex:none;background:var(--side);color:#fff;display:flex;flex-direction:column;justify-content:space-between;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;gap:10px;align-items:center;padding:20px 18px 18px}
+.logo{width:38px;height:38px;border-radius:11px;background:var(--yel);display:grid;place-items:center;color:#000}
+.brand b{font-size:16px;display:block}.brand small{color:#9CA3AF;font-size:11.5px}
+nav .grp{margin:16px 26px 4px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#6B7280;font-weight:700}
+nav a{display:flex;align-items:center;gap:11px;margin:2px 12px;padding:8px 14px;border-radius:12px;color:#D1D5DB;text-decoration:none;font-weight:500;font-size:13px}
+nav a:hover{background:#26282E}
+nav a svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;flex:none}
+nav a.on{background:var(--yel);color:#000;font-weight:700;border-radius:999px}
+nav a .bd{margin-left:auto;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.12)}
+nav a.on .bd{background:#111;color:var(--yel)}
+nav a.sub{padding-left:42px;font-size:12.5px}
+.user{margin:14px;padding:10px;border-radius:16px;background:#24262C;display:flex;align-items:center;gap:10px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--yel);color:#000;font-weight:700;display:grid;place-items:center;flex:none}
+.user b{font-size:12.5px;display:block}.user span{font-size:10px;background:#373A43;color:#FCD34D;padding:2px 6px;border-radius:6px}
+/* ===== Main ===== */
+main{flex:1;min-width:0;padding:24px 32px 40px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+h1{font-size:26px;margin:0;display:flex;align-items:baseline;gap:10px}h1 small{font-size:14px;color:var(--mut);font-weight:400}
+.sub-t{margin:6px 0 0;color:var(--mut);font-size:13px;max-width:620px}
+.tr{display:flex;align-items:center;gap:10px}
+.live{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:12px;background:#E3F6EC;color:#0F7A47;font-weight:500}
+.live i{width:8px;height:8px;border-radius:50%;background:#10B981;box-shadow:0 0 0 0 rgba(16,185,129,.6);animation:ping 1.8s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 7px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+.live small{color:#4B8A6A;font-size:11.5px}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:12px;border:1px solid #D1D5DB;background:#fff;font:600 12.5px 'Roboto';color:#374151;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:#F9FAFB}
+.btn.p{background:var(--yel);border-color:var(--yel);color:#000;font-weight:700}.btn.p:hover{background:#FFD21F}
+.btn.g{border-color:transparent;background:none;color:var(--mut)}.btn.g:hover{background:#F3F4F6}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.dd{position:relative}
+.pop{position:absolute;right:0;top:calc(100% + 8px);width:340px;background:#fff;border:1px solid #E5E7EB;border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.14);padding:16px;z-index:30}
+.pop h4{margin:0 0 2px;font-size:13.5px}.pop p{margin:0 0 12px;color:var(--mut);font-size:12px}
+.pop .row{margin-top:12px}
+.pop .row>span{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8A8F98;font-weight:700;margin-bottom:6px}
+.seg{display:flex;gap:2px;padding:3px;background:#F3F4F6;border:1px solid #E5E7EB;border-radius:11px}
+.seg button{flex:1;border:0;background:none;padding:7px 8px;border-radius:8px;font:500 12px 'Roboto';color:#4B5563;cursor:pointer}
+.seg button.on{background:#111;color:#fff}
+.opts label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;cursor:pointer}
+.opts label:hover{background:var(--cream)}
+.opts input{margin-top:2px;accent-color:#111}
+.opts b{font-weight:500;display:block}.opts small{color:var(--mut);font-size:11.5px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border-radius:10px;background:#FCFBF8;border:1px solid var(--line)}
+.sw small{display:block;color:var(--mut);font-size:11.5px}
+.tg{width:36px;height:20px;border-radius:999px;background:#D1D5DB;position:relative;cursor:pointer;flex:none;border:0}
+.tg:after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.tg.on{background:#111}.tg.on:after{left:18px}
+/* tabs + filter */
+.bar1{display:flex;gap:12px;align-items:center;margin:20px 0 14px;flex-wrap:wrap}
+.tabs{display:inline-flex;flex:none;gap:2px;padding:4px;background:#F3F4F6;border:1px solid #E5E7EB;border-radius:12px}
+.tabs button{border:0;background:none;padding:7px 14px;border-radius:9px;font:500 12.5px 'Roboto';color:#4B5563;cursor:pointer}
+.tabs button i{font-style:normal;color:#9CA3AF;margin-left:6px;font-size:11.5px}
+.tabs button.on{background:#000;color:#fff;font-weight:600}.tabs button.on i{color:var(--yel)}
+.search{flex:1 1 260px;display:flex;align-items:center;gap:8px;border:1px solid #E5E7EB;border-radius:12px;padding:0 12px;height:38px;color:#9CA3AF}
+.search:focus-within{border-color:#111}
+.search input{border:0;outline:0;flex:1;font:13px 'Roboto';color:var(--ink);background:none}
+.fsel{height:38px;border:1px solid #E5E7EB;border-radius:12px;padding:0 30px 0 12px;font:500 12.5px 'Roboto';color:#374151;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5l3 3 3-3' fill='none' stroke='%23666' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 11px center/10px;appearance:none;cursor:pointer}
+/* card + table */
+.card{border:1px solid #ECEAE4;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 2px 10px rgba(30,25,10,.04)}
+.cbar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);min-height:56px;flex-wrap:wrap}
+.cbar.sel{background:#1C1D21;color:#fff}
+.cbar .selc{display:inline-flex;align-items:center;gap:6px;background:var(--yel);color:#000;padding:5px 12px;border-radius:999px;font-weight:700;font-size:12px}
+.cbar .unsel{color:#D1D5DB;padding:0 10px;border-right:1px solid #3A3D45;text-decoration:underline;text-underline-offset:3px;cursor:pointer;margin-right:4px}
+.cbar .bk{background:#2A2C33;border-color:#3A3D45;color:#fff}.cbar .bk:hover{background:#34363E}
+.cbar .r{margin-left:auto;color:var(--mut)}.cbar.sel .r{color:#9CA3AF}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{background:#FCFBF8;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:#8A8F98;text-align:left;font-weight:600;padding:12px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap;font-size:13px;background:#fff}
+tbody tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer}tbody tr:hover td{background:var(--cream)}
+tr.on td{background:var(--cream)}
+tr.new td{animation:flash 2.4s ease-out}
+@keyframes flash{0%,30%{background:#FFF0A8}100%{background:#fff}}
+tr.grp td{background:#FCFBF8;cursor:default;padding:9px 16px;font-size:12px;color:var(--mut)}
+tr.grp:hover td{background:#FCFBF8}
+tr.grp b{color:var(--ink);font-weight:600}
+.cb{width:48px}
+.rk{width:20px;height:20px;border-radius:50%;border:1.6px solid #BFC3CA;display:grid;place-items:center;font-size:12px;font-weight:700;line-height:1;background:#fff;color:#fff;cursor:pointer;user-select:none}
+.rk.on{background:#111;border-color:#111}
+.mono{letter-spacing:.03em;font-weight:500}
+.mono .nw{margin-left:8px;font-size:10px;font-weight:700;background:#EF4444;color:#fff;border-radius:999px;padding:1px 7px;letter-spacing:0}
+.pill2{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:3px 10px;border-radius:999px;background:#FFF3C4;color:#8A6A00}
+.pill2.sk{background:#F1F1EF;color:#6B7280}
+.pill2.dup{background:#FDECEC;color:#C0392B}
+.mut{color:var(--mut)}
+.go{text-align:right}
+.go .ra{display:inline-flex;gap:6px;justify-content:flex-end}
+.go .lk{display:inline-flex;align-items:center;gap:4px;color:#8A6A00;font-weight:600;padding:6px 10px;border-radius:9px;border:0;background:none;cursor:pointer;font-size:12.5px}
+.go .lk:hover{background:#FFF3C4}
+.go .sk{color:#9CA3AF;font-weight:500}.go .sk:hover{background:#F3F4F6;color:#374151}
+/* empty */
+.empty{padding:44px 20px;text-align:center}
+.empty .ei{width:56px;height:56px;border-radius:16px;background:#F6F3EC;display:grid;place-items:center;margin:0 auto 12px;color:#8A6A00}
+.empty b{display:block;font-size:15px;margin-bottom:4px}
+.empty p{margin:0 0 18px;color:var(--mut)}
+.steps{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.steps div{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid #ECEAE4;border-radius:14px;padding:10px 14px;max-width:230px}
+.steps i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#111;color:var(--yel);display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.demo{margin-top:10px;font-size:11px;color:#9CA3AF;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.demo button{font:500 11px 'Roboto';border:1px dashed #D1D5DB;background:#fff;border-radius:8px;padding:4px 8px;color:#6B7280;cursor:pointer}
+/* modal gán */
+.ov{position:fixed;inset:0;background:rgba(17,17,17,.45);display:grid;place-items:center;z-index:40;padding:16px}
+.modal{width:min(620px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:#fff;border-radius:20px;box-shadow:0 30px 60px rgba(0,0,0,.25);overflow:hidden}
+.mh{padding:18px 20px 12px;border-bottom:1px solid var(--line)}
+.mh h3{margin:0;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.mh .x{border:0;background:none;font-size:20px;color:#9CA3AF;cursor:pointer;line-height:1}
+.mh .eps{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.mh .eps span{font-size:11.5px;background:#1C1D21;color:#fff;border-radius:8px;padding:4px 8px;letter-spacing:.02em}
+.mb{padding:14px 20px;overflow:auto}
+.plist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.pi{display:flex;gap:12px;align-items:center;padding:8px;border:1px solid #ECEAE4;border-radius:14px;cursor:pointer}
+.pi:hover{border-color:#D9D3C2;background:#FCFBF8}
+.pi.on{border-color:#111;box-shadow:inset 0 0 0 1px #111;background:var(--cream)}
+.pi .thb{width:46px;height:46px;flex:none;border-radius:10px;background:#F6F3EC;display:grid;place-items:center;overflow:hidden;padding:3px}
+.pi .thb img{max-width:100%;max-height:100%;object-fit:contain}
+.pi .nm{font-weight:500;font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.pi small{color:var(--mut);font-size:11.5px}
+.pi .spc{font-size:10.5px;font-weight:700;background:#EEECE7;color:#374151;padding:2px 7px;border-radius:6px;margin-right:6px}
+.mf{padding:12px 20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1C1D21;color:#fff;padding:11px 16px;border-radius:12px;font-size:12.5px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:50;display:flex;gap:12px;align-items:center}
+.toast b{color:var(--yel);font-weight:500}
+.toast button{border:0;background:none;color:var(--yel);font:600 12.5px 'Roboto';cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+[hidden]{display:none!important}
+@media (max-width:860px){aside{display:none}main{padding:18px 16px 32px}.top{flex-direction:column}.pop{width:min(340px,calc(100vw - 32px))}.hide-m{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+ <div>
+  <div class="brand"><div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9zm5-4.5A1.5 1.5 0 1 0 8 10.5 1.5 1.5 0 0 0 8 7.5z"/></svg></div><div><b>SampleFlow</b><small>Kho mẫu BeyondK</small></div></div>
+  <nav>
+   <a href="#"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Tổng quan</a>
+   <a href="#"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>Tra cứu</a>
+   <a href="cho-chon-san-pham.html" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M10 10v4M13 10v4M16.5 10v4"/></svg>Chờ chọn sản phẩm<span class="bd" id="navWait">0</span></a>
+   <div class="grp">Của tôi</div>
+   <a href="#" class="sub">Shop của tôi</a>
+   <a href="#" class="sub">Sản phẩm của tôi</a>
+   <a href="don-vi-cua-toi.html" class="sub">Đơn vị của tôi</a>
+   <a href="#" class="sub">Khoản mượn của tôi</a>
+   <a href="#" class="sub">Xuất studio của tôi</a>
+   <a href="#" class="sub">Vận chuyển của tôi</a>
+   <div class="grp">Toàn kho</div>
+   <a href="#"><svg viewBox="0 0 24 24"><path d="M3.5 7.5h17v-3h-17zM5 7.5l.7 11a2 2 0 0 0 2 1.9h8.6a2 2 0 0 0 2-1.9l.7-11M10 11.5h4"/></svg>Sản phẩm</a>
+   <a href="#"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Đơn vị</a>
+   <a href="xuat-studio.html"><svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg>Xuất studio</a>
+   <a href="#"><svg viewBox="0 0 24 24"><path d="M7 7h10l3 4v6H4v-6z"/><path d="M8 11h8"/></svg>Khoản mượn</a>
+   <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5"/></svg>Người mượn</a>
+   <a href="#"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>Vận chuyển</a>
+   <a href="#"><svg viewBox="0 0 24 24"><path d="M4 9.5L5.6 4h12.8L20 9.5M4 9.5V20h16V9.5M4 9.5c0 1.4 1.1 2.5 2.7 2.5S9.3 10.9 9.3 9.5c0 1.4 1.2 2.5 2.7 2.5s2.7-1.1 2.7-2.5c0 1.4 1.1 2.5 2.6 2.5S20 10.9 20 9.5"/></svg>Shop</a>
+   <a href="#"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/></svg>Thương hiệu</a>
+  </nav>
+ </div>
+ <div class="user"><div class="av">K</div><div style="flex:1"><b>Khang</b><span>Nhân viên kho</span></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h11"/></svg></div>
+</aside>
+
+<main>
+ <div class="top">
+  <div>
+   <h1>Chờ chọn sản phẩm <small id="total"></small></h1>
+   <p class="sub-t">Thẻ máy cầm tay đã đọc nhưng chưa thuộc sản phẩm nào. Chọn sản phẩm cho từng thẻ, tick nhiều thẻ để gán cùng một sản phẩm, hoặc bỏ qua thẻ không dùng.</p>
+  </div>
+  <div class="tr">
+   <span class="live" title="Trang đang nhận thẻ từ máy cầm tay theo thời gian thực"><i></i>Đang nhận từ máy quét <small id="liveMode"></small></span>
+   <div class="dd">
+    <button class="btn" id="setBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Cài đặt</button>
+    <div class="pop" id="setPop" hidden>
+     <h4>Khi máy cầm tay gửi thẻ</h4><p>Chỉ áp dụng trên trình duyệt này.</p>
+     <div class="opts" id="optWhen"></div>
+     <div class="row"><span>Form gán mở dạng</span><div class="seg" id="segForm"><button data-v="page">Trang riêng</button><button data-v="popup">Popup</button></div></div>
+     <div class="row"><div class="sw"><div><b style="font-weight:500">Chỉ khi đang mở trang này</b><small>Tắt để nhận báo cả khi đang ở trang khác</small></div><button class="tg" id="tgOnly" aria-label="Chỉ trên trang này"></button></div></div>
+    </div>
+   </div>
+  </div>
+ </div>
+
+ <div class="bar1">
+  <div class="tabs" id="tabs"></div>
+  <label class="search">⌕<input id="q" placeholder="Tìm hoặc dán mã EPC…"/></label>
+  <select class="fsel" id="fDev"></select>
+ </div>
+
+ <div class="card">
+  <div class="cbar" id="cbar"></div>
+  <div class="scroll" id="tblWrap"><table>
+   <thead><tr><th class="cb"><span class="rk" id="allT"></span></th><th>Mã EPC</th><th>Thời gian quét</th><th class="hide-m">Máy quét</th><th class="hide-m">Người quét</th><th>Trạng thái</th><th></th></tr></thead>
+   <tbody id="rows"></tbody></table></div>
+  <div class="empty" id="empty" hidden></div>
+ </div>
+ <div class="demo">Dữ liệu minh hoạ. Trang thật hiện có 0 thẻ chờ.
+  <button id="simBtn">▶ Mô phỏng máy gửi 2 thẻ</button><button id="clrBtn">Xoá hết thẻ chờ</button><button id="rstBtn">↺ Khôi phục dữ liệu mẫu</button></div>
+</main>
+</div>
+
+<div class="ov" id="ov" hidden><div class="modal">
+ <div class="mh"><h3><span id="mTitle"></span><button class="x" id="mClose" aria-label="Đóng">×</button></h3><div class="eps" id="mEps"></div></div>
+ <div class="mb">
+  <label class="search">⌕<input id="mq" placeholder="Tìm sản phẩm: mã SP, tên, Item ID, thương hiệu…"/></label>
+  <div class="plist" id="plist"></div>
+ </div>
+ <div class="mf"><span class="mut" id="mHint">Chọn 1 sản phẩm để gán</span><div style="display:flex;gap:8px"><button class="btn g" id="mCancel">Huỷ</button><button class="btn p" id="mOk" disabled>Gán thẻ</button></div></div>
+</div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const e=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+/* ===== Dữ liệu minh hoạ (trùng với the-rfid-chi-tiet.html và banner ở don-vi-cua-toi.html) ===== */
+// epc, thời gian, máy, người quét, trạng thái: wait | skip | dup(đã gán ở SP khác)
+let TAGS=[
+ {epc:'E2003412000048212724407',t:'18/11/2026 16:52',dev:'HH-02',by:'MIT',st:'wait'},
+ {epc:'E2003412000048212724408',t:'18/11/2026 16:52',dev:'HH-02',by:'MIT',st:'wait'},
+ {epc:'E2003412000048212724409',t:'18/11/2026 16:53',dev:'HH-02',by:'MIT',st:'wait'},
+ {epc:'E2003412000042315753244',t:'18/11/2026 16:55',dev:'HH-01',by:'MIN',st:'wait'},
+ {epc:'E2003412000057868253630',t:'18/11/2026 16:58',dev:'HH-01',by:'MIN',st:'wait'},
+ {epc:'E2003412000031122334455',t:'17/11/2026 10:04',dev:'HH-01',by:'Khang',st:'skip'},
+];
+// Thẻ đã gán ở form (lưu trong phiên để mockup nối các trang): [{epc, sp, by, at}]
+const getA=()=>{try{return JSON.parse(sessionStorage.getItem('sfAssigned')||'[]')}catch(_){return[]}};
+const setA=a=>{try{sessionStorage.setItem('sfAssigned',JSON.stringify(a))}catch(_){}};
+TAGS=TAGS.filter(t=>!getA().some(a=>a.epc===t.epc));
+// form gán quay về với ?done=<số thẻ>&sp=<mã SP>
+const SPR=new URLSearchParams(location.search);let LAST=null;
+if(SPR.get('done')){LAST={n:+SPR.get('done'),sp:SPR.get('sp')||''};history.replaceState(null,'',location.pathname)}
+const PRODS=[
+ ['SP-0187','Sữa Tắm Serum Dove Dưỡng Thể Tái Tạo Độ Ẩm Chai 500G','Dove','45013487618','https://cdn2-retail-images.kiotviet.vn/2026/07/15/khosample/739bb2c508864c02a0781da7b5515ff1.png',2],
+ ['SP-0195','Combo Bột Tẩy Vết Bẩn Vanish Oxi Action 500g + Xịt 500ml','Vanish','44911614313','https://cdn2-retail-images.kiotviet.vn/2026/07/16/khosample/0363e24901bb4b409fb31e5f4395a980.png',2],
+ ['SP-0202','MOOD BLUR BALM STICK - Son dưỡng môi họa tiết nhung 3,5g','Clio','45662488099','https://cdn2-retail-images.kiotviet.vn/2026/07/31/khosample/3a097ab2a82f44488a74217cc9758e7a.png',2],
+ ['SP-0141','Rojukiss Nước Tẩy Trang Deep Cleansing Micellar Water 400ml','Rojukiss','48212724407','',2],
+ ['SP-0156','Mặt Nạ Đất Sét Đậu Đỏ Beauty Of Joseon 140ml','Beauty of Joseon','42315753244','https://cdn2-retail-images.kiotviet.vn/2026/07/02/khosample/d87d5eacbeb24d89af29e5b3e367c544.png',1],
+ ['SP-0203','Kem chống nắng body Sunplay Skin Aqua UV Body Whitening 150g','Sunplay','43929381964','https://cdn2-retail-images.kiotviet.vn/2026/06/04/khosample/29a0ca3622454d31844474be15f48984.png',2],
+ ['SP-0219','Nước hoa nam Carolina Herrera Bad Boy Cobalt EDP 50ml','Carolina Herrera','57868253630','',0],
+];
+/* ===== Cài đặt (lưu trên trình duyệt, lỗi storage thì dùng mặc định) ===== */
+const WHEN=[['notify','Chỉ báo','Hiện thông báo, không tự mở gì'],['popup','Mở popup','Tự mở form gán dạng popup'],['tab','Mở ở tab này','Tự chuyển tab hiện tại sang form gán'],['newtab','Báo, mở tab mới','Thông báo và mở form ở tab mới']];
+let S={when:'tab',form:'page',only:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem('sfWaitSet')||'{}'))}catch(_){}
+const saveS=()=>{try{localStorage.setItem('sfWaitSet',JSON.stringify(S))}catch(_){}};
+function drawSet(){
+ $('optWhen').innerHTML=WHEN.map(([k,l,d])=>`<label><input type="radio" name="when" value="${k}" ${S.when===k?'checked':''}/><div><b>${l}</b><small>${d}</small></div></label>`).join('');
+ [...$('segForm').children].forEach(b=>b.classList.toggle('on',b.dataset.v===S.form));
+ $('tgOnly').classList.toggle('on',S.only);
+ $('liveMode').textContent='· '+WHEN.find(w=>w[0]===S.when)[1].toLowerCase();
+}
+/* ===== Danh sách ===== */
+let tab='wait',sel=[],q='',dev='';
+function view(){return TAGS.map((t,i)=>({...t,i})).filter(t=>(tab==='wait'?t.st!=='skip':t.st==='skip')&&(!dev||t.dev===dev)&&(!q||t.epc.toLowerCase().includes(q)))}
+function draw(){
+ const nW=TAGS.filter(t=>t.st!=='skip').length,nS=TAGS.length-nW;
+ $('navWait').textContent=nW;$('total').textContent=nW?nW+' thẻ đang chờ':'không có thẻ chờ';
+ $('tabs').innerHTML=`<button data-t="wait" class="${tab==='wait'?'on':''}">Đang chờ<i>${nW}</i></button><button data-t="skip" class="${tab==='skip'?'on':''}">Đã bỏ qua<i>${nS}</i></button>`;
+ const devs=[...new Set(TAGS.map(t=>t.dev))].sort();$('fDev').innerHTML=`<option value="">Mọi máy quét</option>`+devs.map(d=>`<option ${d===dev?'selected':''}>${d}</option>`).join('');
+ const rows=view();sel=sel.filter(i=>rows.some(r=>r.i===i));
+ // nhóm theo lượt quét: cùng máy + cùng người + cùng ngày
+ let html='',last='';
+ rows.sort((a,b)=>b.t.localeCompare(a.t)||a.epc.localeCompare(b.epc)).forEach(t=>{
+  const k=t.dev+'|'+t.by+'|'+t.t.slice(0,10);
+  if(k!==last){const g=rows.filter(x=>x.dev+'|'+x.by+'|'+x.t.slice(0,10)===k);html+=`<tr class="grp"><td colspan="7"><b>${t.dev}</b> · ${e(t.by)} quét ngày ${t.t.slice(0,10)} · ${g.length} thẻ${tab==='wait'&&g.length>1?` · <a href="#" data-gsel="${g.map(x=>x.i).join(',')}" style="color:#8A6A00">chọn cả lượt</a>`:''}</td></tr>`;last=k}
+  const on=sel.includes(t.i);
+  html+=`<tr class="${on?'on':''} ${t.isNew?'new':''}" data-i="${t.i}"><td class="cb"><span class="rk ${on?'on':''}" data-ck="${t.i}">${on?'✓':''}</span></td>
+  <td class="mono">${t.epc}${t.isNew?'<span class="nw">MỚI</span>':''}</td><td>${t.t.slice(11)} <span class="mut">${t.t.slice(0,10)}</span></td><td class="hide-m">${t.dev}</td><td class="hide-m">${e(t.by)}</td>
+  <td>${t.st==='skip'?'<span class="pill2 sk">Đã bỏ qua</span>':t.st==='dup'?'<span class="pill2 dup">Đã gán ở SP khác</span>':'<span class="pill2">Chờ chọn sản phẩm</span>'}</td>
+  <td class="go"><span class="ra">${t.st==='skip'?`<button class="lk" data-restore="${t.i}">↺ Đưa lại vào chờ</button>`:`<button class="lk sk" data-skip="${t.i}">Bỏ qua</button><button class="lk" data-gan="${t.i}">Chọn sản phẩm ›</button>`}</span></td></tr>`});
+ $('rows').innerHTML=html;TAGS.forEach(t=>delete t.isNew);
+ const has=rows.length>0;$('tblWrap').hidden=!has;$('empty').hidden=has;
+ $('empty').innerHTML=tab==='wait'?(q||dev?`<b>Không có thẻ nào khớp</b><p>Thử bỏ bộ lọc máy quét hoặc tìm mã EPC khác.</p>`:`<div class="ei"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M10 10v4M13 10v4M16.5 10v4"/></svg></div><b>${LAST?'Đã gán hết thẻ đang chờ':'Không có thẻ nào đang chờ'}</b><p>Thẻ mới sẽ tự hiện ở đây khi máy cầm tay gửi lên.</p>${LAST?`<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:20px"><a class="btn p" href="don-vi-cua-toi.html?new=1">Xem đơn vị vừa gán</a><a class="btn" href="don-vi-cua-toi.html">Về Đơn vị của tôi</a></div>`:''}<div class="steps"><div><i>1</i>Trên máy cầm tay, mở <b>Đăng ký trên web</b></div><div><i>2</i>Quét các thẻ mới cần gắn vào sản phẩm</div><div><i>3</i>Bấm <b>Gửi</b>, thẻ sẽ hiện ở trang này</div></div>`):`<b>Chưa bỏ qua thẻ nào</b><p>Thẻ bỏ qua sẽ nằm ở đây, có thể đưa lại vào hàng chờ.</p>`;
+ // header checkbox + thanh thao tác
+ const sel2=rows.filter(r=>r.st!=='skip'),all=sel2.length&&sel2.every(r=>sel.includes(r.i));
+ const a=$('allT');a.className='rk'+(sel.length?' on':'');a.textContent=all?'✓':sel.length?'–':'';a.style.visibility=tab==='wait'&&sel2.length?'visible':'hidden';
+ const n=sel.length,cb=$('cbar');cb.className='cbar'+(n?' sel':'');
+ cb.innerHTML=n?`<span class="selc">✓ Đã chọn ${n} thẻ</span><span class="unsel" id="unsel">Bỏ chọn</span><button class="btn p" id="ganSel">Gán ${n} thẻ vào 1 sản phẩm ›</button><button class="btn bk" id="skipSel">Bỏ qua ${n} thẻ</button><span class="r hide-m">Các thẻ được chọn sẽ thành ${n} đơn vị của cùng sản phẩm</span>`
+  :`<span class="mut">${tab==='wait'?'Bấm một dòng để gán ngay, hoặc tick nhiều thẻ cùng sản phẩm để gán một lần':'Thẻ đã bỏ qua không tự quay lại hàng chờ, trừ khi máy quét gửi lại'}</span><span class="r">${rows.length} thẻ</span>`;
+}
+/* ===== Gán: mở trang riêng hoặc popup tuỳ cài đặt ===== */
+let mTags=[],mPick=null;
+function openGan(list){
+ if(!list.length)return;
+ if(S.form==='page'){location.href='form-gan-the-rfid.html?from=cho&epc='+list.map(i=>TAGS[i].epc).join(',');return}
+ mTags=list;mPick=null;$('mq').value='';
+ $('mTitle').textContent=`Gán ${list.length} thẻ vào sản phẩm`;
+ $('mEps').innerHTML=list.slice(0,4).map(i=>`<span>${TAGS[i].epc}</span>`).join('')+(list.length>4?`<span style="background:#EEECE7;color:#374151">+${list.length-4}</span>`:'');
+ drawPL();$('ov').hidden=false;$('mq').focus()}
+function drawPL(){
+ const k=$('mq').value.trim().toLowerCase();
+ const ps=PRODS.map((p,i)=>[p,i]).filter(([p])=>!k||[p[0],p[1],p[2],p[3]].join(' ').toLowerCase().includes(k));
+ $('plist').innerHTML=ps.length?ps.map(([p,i])=>`<div class="pi ${mPick===i?'on':''}" data-p="${i}"><div class="thb">${p[4]?`<img src="${e(p[4])}" alt="">`:''}</div><div style="min-width:0;flex:1"><div class="nm">${e(p[1])}</div><small><span class="spc">${p[0]}</span>${e(p[2])} · Item ${p[3]} · đang có ${p[5]} thẻ</small></div>${mPick===i?'<b style="color:#8A6A00">✓</b>':''}</div>`).join(''):'<div class="mut" style="padding:16px;text-align:center">Không tìm thấy sản phẩm. Kiểm tra lại mã SP hoặc Item ID.</div>';
+ $('mOk').disabled=mPick===null;
+ $('mHint').textContent=mPick===null?'Chọn 1 sản phẩm để gán':`${mTags.length} thẻ → ${PRODS[mPick][0]} (thành ${PRODS[mPick][5]+mTags.length} thẻ)`}
+function closeM(){$('ov').hidden=true}
+function removeTags(list){const ids=new Set(list.map(i=>TAGS[i].epc));TAGS=TAGS.filter(t=>!ids.has(t.epc));sel=[]}
+/* ===== Mô phỏng máy cầm tay gửi thẻ ===== */
+let simN=0;
+function simulate(){
+ const now=new Date(),pad=x=>String(x).padStart(2,'0'),ts=`${pad(now.getDate())}/${pad(now.getMonth()+1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+ const add=[0,1].map(k=>({epc:'E20034120000'+String(770000000000+simN*2+k).slice(-12),t:ts,dev:'HH-01',by:'Khang',st:'wait',isNew:true}));simN++;
+ TAGS=[...TAGS,...add];tab='wait';draw();
+ const idx=add.map(a=>TAGS.indexOf(a));
+ if(S.when==='notify')toast(`Máy <b>HH-01</b> vừa gửi ${add.length} thẻ mới`,'Gán ngay',()=>openGan(idx));
+ else if(S.when==='popup'){const f=S.form;S.form='popup';openGan(idx);S.form=f}
+ else if(S.when==='tab')toast(`Máy gửi ${add.length} thẻ → đang mở form gán ở tab này (mockup: dừng tại đây để bạn xem)`);
+ else toast(`Máy <b>HH-01</b> vừa gửi ${add.length} thẻ · đã mở form ở tab mới (mockup)`);
+}
+function toast(html,btn,fn){const t=$('toast');t.innerHTML=`<span>${html}</span>`+(btn?`<button id="tBtn">${btn}</button>`:'');t.hidden=false;if(btn)$('tBtn').onclick=()=>{t.hidden=true;fn()};clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,btn?6000:3200)}
+
+/* ===== Sự kiện ===== */
+$('tabs').onclick=ev=>{const b=ev.target.closest('[data-t]');if(b){tab=b.dataset.t;sel=[];draw()}};
+$('q').oninput=ev=>{q=ev.target.value.trim().toLowerCase();draw()};
+$('fDev').onchange=ev=>{dev=ev.target.value;draw()};
+$('allT').onclick=()=>{const r=view().filter(t=>t.st!=='skip').map(t=>t.i);sel=r.every(i=>sel.includes(i))?[]:r;draw()};
+$('rows').onclick=ev=>{
+ const g=ev.target.closest('[data-gsel]');if(g){ev.preventDefault();const ids=g.dataset.gsel.split(',').map(Number);sel=[...new Set([...sel,...ids])];draw();return}
+ const c=ev.target.closest('[data-ck]');if(c){const i=+c.dataset.ck;if(TAGS[i].st==='skip')return;sel=sel.includes(i)?sel.filter(x=>x!==i):[...sel,i];draw();return}
+ const s=ev.target.closest('[data-skip]');if(s){const i=+s.dataset.skip;TAGS[i].st='skip';sel=sel.filter(x=>x!==i);draw();toast(`Đã bỏ qua <b>${TAGS[i].epc}</b>`,'Hoàn tác',()=>{TAGS[i].st='wait';draw()});return}
+ const r=ev.target.closest('[data-restore]');if(r){TAGS[+r.dataset.restore].st='wait';draw();toast('Đã đưa thẻ lại vào hàng chờ');return}
+ const gn=ev.target.closest('[data-gan]');if(gn){openGan([+gn.dataset.gan]);return}
+ const tr=ev.target.closest('tr[data-i]');if(tr&&TAGS[+tr.dataset.i].st!=='skip')openGan([+tr.dataset.i])};
+$('cbar').onclick=ev=>{
+ if(ev.target.id==='unsel'){sel=[];draw()}
+ else if(ev.target.closest('#ganSel'))openGan(sel);
+ else if(ev.target.closest('#skipSel')){const ids=[...sel];ids.forEach(i=>TAGS[i].st='skip');sel=[];draw();toast(`Đã bỏ qua <b>${ids.length} thẻ</b>`,'Hoàn tác',()=>{ids.forEach(i=>TAGS[i].st='wait');draw()})}};
+$('setBtn').onclick=ev=>{ev.stopPropagation();$('setPop').hidden=!$('setPop').hidden};
+$('setPop').onclick=ev=>ev.stopPropagation();
+$('optWhen').onchange=ev=>{S.when=ev.target.value;saveS();drawSet()};
+$('segForm').onclick=ev=>{const b=ev.target.closest('[data-v]');if(b){S.form=b.dataset.v;saveS();drawSet()}};
+$('tgOnly').onclick=()=>{S.only=!S.only;saveS();drawSet()};
+document.addEventListener('click',()=>$('setPop').hidden=true);
+$('mq').oninput=drawPL;
+$('plist').onclick=ev=>{const p=ev.target.closest('[data-p]');if(p){mPick=+p.dataset.p;drawPL()}};
+$('mClose').onclick=$('mCancel').onclick=closeM;
+$('ov').onclick=ev=>{if(ev.target.id==='ov')closeM()};
+$('mOk').onclick=()=>{const p=PRODS[mPick],n=mTags.length,at=(d=>[d.getDate(),d.getMonth()+1].map(x=>String(x).padStart(2,'0')).join('/')+'/'+d.getFullYear()+' '+d.toTimeString().slice(0,5))(new Date());
+ const ep=mTags.map(i=>TAGS[i].epc);setA([...getA().filter(x=>!ep.includes(x.epc)),...ep.map(x=>({epc:x,sp:p[0],by:'Khang',at}))]);
+ p[5]+=n;removeTags(mTags);closeM();LAST={n,sp:p[0]};draw();doneToast()};
+function doneToast(){if(LAST)toast(`Đã gán <b>${LAST.n} thẻ</b> vào ${e(LAST.sp)} · thành đơn vị Trong kho`,'Xem đơn vị',()=>location.href='don-vi-cua-toi.html?new=1')}
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){closeM();$('setPop').hidden=true}});
+$('simBtn').onclick=simulate;
+$('clrBtn').onclick=()=>{TAGS=TAGS.filter(t=>t.st==='skip');sel=[];tab='wait';draw()};
+$('rstBtn').onclick=()=>{try{sessionStorage.removeItem('sfAssigned')}catch(_){}location.href=location.pathname};
+drawSet();draw();doneToast();
+</script>
+</body>
+</html>

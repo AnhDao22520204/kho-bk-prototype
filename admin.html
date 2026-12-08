@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>SampleFlow Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+:root{--side:#1C1D21;--yel:#F5C400;--ink:#1E2433;--mut:#6B7280;--line:#EFEDE8;--bg:#F5F4F1;--cream:#FFFBEA;
+ --k-LUCKY:#8C5A2B;--k-MIN:#D9661F;--k-MIT:#5B6472}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Roboto',sans-serif;background:var(--bg);color:var(--ink);font-size:13px;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+.app{display:flex;min-height:100vh}
+aside{width:248px;flex:none;background:var(--side);color:#fff;display:flex;flex-direction:column;justify-content:space-between;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center;padding:20px 18px 6px}
+.logo{width:38px;height:38px;border-radius:11px;background:var(--yel);display:grid;place-items:center;color:#000}
+.brand b{font-size:16px;display:block}.brand small{color:#9CA3AF;font-size:11.5px}
+.env{margin:10px 18px 14px;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--yel);background:rgba(245,196,0,.12);border:1px solid rgba(245,196,0,.35);border-radius:8px;padding:5px 9px;display:inline-block}
+aside>div:first-child{flex:1;min-height:0;display:flex;flex-direction:column}nav{overflow:auto;flex:1;min-height:0;padding-bottom:8px}
+nav .grp{font-size:10.5px;letter-spacing:.08em;color:#6B7280;text-transform:uppercase;margin:14px 26px 4px}
+nav a{display:flex;align-items:center;gap:11px;margin:2px 12px;padding:9px 14px;border-radius:12px;color:#D1D5DB;text-decoration:none;font-weight:500;font-size:13px;cursor:pointer}
+nav a svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;flex:none}
+nav a:hover{background:rgba(255,255,255,.06)}
+nav a.on{background:var(--yel);color:#000;font-weight:700;border-radius:999px}
+.user{margin:14px;padding:10px;border-radius:16px;background:#24262C;display:flex;align-items:center;gap:10px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--yel);color:#000;font-weight:700;display:grid;place-items:center}
+.user b{font-size:12.5px;display:block}.user span{font-size:10px;background:#373A43;color:#FCD34D;padding:2px 6px;border-radius:6px}
+main{flex:1;min-width:0;padding:26px 30px 40px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px}
+.top h1{font-size:24px;margin:0}.top p{margin:4px 0 0;color:var(--mut)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:12px;border:1px solid #D9D6CF;background:#fff;font:600 12.5px 'Roboto';color:#374151;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#FAF9F6}
+.btn.p{background:var(--yel);border-color:var(--yel);color:#000;font-weight:700}.btn.p:hover{background:#E8B900}
+.btn.d{background:#1C1D21;border-color:#1C1D21;color:#fff}
+.btn.del{color:#C0392B;border-color:#F2B8B5}.btn.del:hover{background:#FDECEC}.btn.sm{padding:5px 10px;border-radius:9px;font-size:12px}
+.card{background:#fff;border-radius:18px;box-shadow:0 1px 2px rgba(30,25,10,.04),0 6px 20px rgba(30,25,10,.05);overflow:hidden}
+.card .hd{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);gap:10px}
+.card .hd h3{margin:0;font-size:14.5px}.card .hd small{color:var(--mut)}
+.pad{padding:18px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.kpi{padding:16px 18px}.kpi span{color:var(--mut);font-size:12.5px}.kpi b{display:block;font-size:28px;margin:4px 0 2px}.kpi small{color:var(--mut)}
+.kpi.dark{background:#1C1D21;color:#fff}.kpi.dark span,.kpi.dark small{color:#A8A49B}
+table{width:100%;border-collapse:collapse}
+th{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:#8A8F98;text-align:left;font-weight:600;padding:11px 14px;background:#FCFBF8;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:hover td{background:var(--cream)}
+tbody tr:last-child td{border-bottom:0}
+.mono{font-variant-numeric:tabular-nums}
+.kdot{display:inline-flex;align-items:center;gap:7px}.kdot:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--k,#999)}
+.ph{font-size:11px;background:#EEECE7;color:#374151;padding:3px 9px;border-radius:999px;display:inline-block;margin:1px 2px 1px 0}
+.tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;display:inline-flex;align-items:center;gap:5px}
+.t-ok{background:#E3F6EC;color:#0F7A47}.t-warn{background:#FEF1D6;color:#B45309}.t-err{background:#FDECEC;color:#C0392B}.t-mut{background:#F1EFEA;color:#4B5563}.t-y{background:#FFF3C4;color:#8A6A00}
+.filters{display:flex;gap:10px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.search{flex:1 1 260px;display:flex;align-items:center;gap:8px;border:1px solid #E5E7EB;border-radius:11px;padding:0 12px;height:36px;color:#9CA3AF;background:#fff}
+.search input{border:0;outline:0;flex:1;font:13px 'Roboto'}
+.seg{display:inline-flex;gap:2px;padding:3px;background:#F3F2EE;border-radius:11px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:9px;font:500 12px 'Roboto';color:#4B5563;cursor:pointer}
+.seg button.on{background:#1C1D21;color:#fff}
+.sw{width:36px;height:20px;border-radius:999px;background:#D9D6CF;position:relative;cursor:pointer;flex:none;border:0}
+.sw:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.sw.on{background:#1C1D21}.sw.on:after{left:18px}
+.kho{padding:18px}
+.kho .t{display:flex;align-items:center;gap:8px;margin-bottom:12px}.kho .t b{font-size:15px}
+.kho .meta{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-bottom:12px}
+.kho .meta span{display:block;color:var(--mut);font-size:11.5px}.kho .meta b{font-weight:500}
+.cap{height:6px;border-radius:3px;background:#F1EFEA;overflow:hidden;margin-top:4px}.cap i{display:block;height:100%;background:var(--yel)}
+.f{display:flex;flex-direction:column;gap:6px}
+.f label{font-size:12px;font-weight:500;color:#374151}.f label i{color:#C0392B;font-style:normal}
+.f input,.f select,.f textarea{height:40px;border:1px solid #E2E0DA;border-radius:11px;padding:0 12px;font:13px 'Roboto';color:var(--ink);background:#fff;outline:0}
+.f textarea{height:70px;padding:9px 12px}
+.f input:focus,.f select:focus{border-color:var(--yel);box-shadow:0 0 0 3px rgba(245,196,0,.2)}
+.f .hint{font-size:11px;color:#9CA3AF}
+.unit{display:flex;align-items:center;border:1px solid #E2E0DA;border-radius:11px;overflow:hidden;background:#fff}
+.unit input{border:0;height:40px;padding:0 12px;font:13px 'Roboto';flex:1;outline:0;min-width:0}
+.unit span{padding:0 12px;color:var(--mut);background:#FAF9F6;height:40px;display:grid;place-items:center;border-left:1px solid #E2E0DA}
+.set{display:grid;grid-template-columns:1fr 220px;gap:16px;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+.set:last-child{border-bottom:0}.set b{font-size:13.5px}.set p{margin:3px 0 0;color:var(--mut);font-size:12.5px}
+.drop{border:1.5px dashed #D9D3C3;border-radius:16px;padding:26px;text-align:center;color:var(--mut);background:#FCFBF8;cursor:pointer}
+.drop b{display:block;color:var(--ink);font-size:14px;margin-bottom:4px}
+.res{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.res div{border-radius:12px;padding:12px;background:#FAF9F6}.res b{display:block;font-size:22px}.res span{color:var(--mut);font-size:12px}
+.ov{position:fixed;inset:0;background:rgba(20,18,12,.42);display:grid;place-items:center;z-index:30;padding:24px}
+.md{width:620px;max-width:100%;max-height:calc(100vh - 48px);overflow:auto;background:#fff;border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.25)}
+.mh{display:flex;justify-content:space-between;align-items:flex-start;padding:20px 24px 4px}.mh h2{margin:0;font-size:18px}.mh p{margin:4px 0 0;color:var(--mut)}
+.x{border:0;background:#F3F2EE;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:15px;color:#4B5563}
+.mb{padding:16px 24px 6px;display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}.mb .full{grid-column:1/-1}
+.mf{display:flex;justify-content:flex-end;gap:10px;padding:16px 24px 20px}
+.err{grid-column:1/-1;color:#B42318;background:#FDECEC;border-radius:10px;padding:9px 12px;font-size:12px}
+.chk{display:flex;flex-wrap:wrap;gap:8px}
+.chk label{display:inline-flex;align-items:center;gap:6px;border:1px solid #E2E0DA;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:12.5px;font-weight:400}
+.chk input{accent-color:#1C1D21}
+.toast{position:fixed;right:24px;bottom:24px;background:#1C1D21;color:#fff;padding:12px 16px;border-radius:12px;font-size:13px;z-index:40;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.note{font-size:12px;color:var(--mut);padding:12px 18px;background:#FCFBF8;border-top:1px solid var(--line)}
+.diff{font-size:12px}.diff s{color:#9CA3AF}.diff b{font-weight:500}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;border-top:1px solid var(--line);color:var(--mut);flex-wrap:wrap}
+.pager .pg{display:flex;gap:4px;align-items:center}.pager button{min-width:32px;height:32px;border-radius:9px;border:1px solid #E2E0DA;background:#fff;font:500 12.5px 'Roboto';color:#374151;cursor:pointer;padding:0 8px}
+.pager button.on{background:#1C1D21;color:#fff;border-color:#1C1D21}.pager button:disabled{opacity:.4;cursor:default}.pager select{height:32px;border:1px solid #E2E0DA;border-radius:9px;padding:0 8px;font:12.5px 'Roboto'}
+.pnm{max-width:360px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+select{-webkit-appearance:none;appearance:none;padding:0 36px 0 14px!important;border:1px solid #E2E0DA!important;border-radius:11px!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/14px!important;font:13px 'Roboto';color:var(--ink);cursor:pointer;outline:0}
+select:focus{border-color:var(--yel)!important;box-shadow:0 0 0 3px rgba(245,196,0,.2)}
+.pager select{height:32px;min-width:72px}
+.sec{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:30px 0 12px;padding-top:18px;border-top:1px dashed #E2E0DA}.sec h2{font-size:17px;margin:0;font-weight:600}.sec p{margin:4px 0 0;color:var(--mut);font-size:12.5px}
+.lead{background:#FAF9F6;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:16px;font-size:12.5px;color:#4B5563;display:flex;gap:10px;align-items:flex-start}.lead b{color:var(--ink)}
+.stat{cursor:pointer}.stat.on{outline:2px solid #F5B800}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+ <div>
+  <div class="brand"><div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9zm5-4.5A1.5 1.5 0 1 0 8 10.5 1.5 1.5 0 0 0 8 7.5z"/></svg></div><div><b>SampleFlow</b><small>Trang quản trị</small></div></div>
+  <span class="env">ADMIN · chỉ Super Admin</span>
+  <nav id="nav"></nav>
+ </div>
+ <div class="user"><div class="av">M</div><div style="flex:1"><b>Minh</b><span>Super Admin</span></div><a href="dang-nhap.html" title="Đăng xuất" style="display:grid"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h11"/></svg></a></div>
+</aside>
+<main id="main"></main>
+</div>
+<div class="ov" id="ov" hidden><div class="md" id="md"></div></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+const D=[["462006215", "45662488099", "ad54960d-c59b-4a42-b926-5f22e898e035", "⭐ MOOD BLUR BALM STICK - Son dưỡng môi họa tiết nhung, 9 màu, 3,5g", "⭐09 HIP BROWN", "CLIO", "HB", "Sắc Đẹp", "Trang điểm", "Hàng mẫu livestream tháng 11", "Clio", "https://shopee.vn/a-i.462006215.45662488099", "https://cdn2-retail-images.kiotviet.vn/2026/07/31/khosample/3a097ab2a82f44488a74217cc9758e7a.png", "392700", "274890", "MIN", "Uyên", "Thỏi", "L6", "22/04/2029", "Còn nguyên", "", "", ""], ["138781248", "43929381964", "92ac9a17-7678-4bdd-8c97-9b1ad81e9016", "Kem chống nắng body dưỡng trắng Sunplay Skin Aqua UV Body Whitening Lotion 150g + Minisize Nước tẩy trang", "150g", "Sunplay", "HB", "Sắc Đẹp", "Chăm sóc da cơ thể", "Kèm quà tặng tẩy trang 40ml", "Sunplay", "https://shopee.vn/a-i.138781248.43929381964", "https://cdn2-retail-images.kiotviet.vn/2026/06/04/khosample/29a0ca3622454d31844474be15f48984.png", "222000", "175000", "MIT", "Hân", "Chai", "G", "05/04/2027", "Còn nguyên", "", "", ""], ["1685796704", "48212724407", "6e39331f-7dc3-4029-b5a3-bde25b4390b0", "Rojukiss Nước Tẩy Trang Làm Sạch Sâu Deep Cleansing Micellar Water 400ml", "400ml", "rojukiss", "HB", "Sắc Đẹp", "Chăm sóc da mặt", "Mẫu dùng cho KOL review", "Rojukiss Vietnam", "https://shopee.vn/a-i.1685796704.48212724407", "https://placehold.co/600x600/png?text=rojukiss", "219000", "129000", "MIT", "Lê Duy", "Chai", "G", "12/03/2029", "Đã sử dụng", "05/10/2026", "12 tháng", "Đã dùng khoảng 1/4 chai để quay review, nắp bật còn kín, không rò rỉ"], ["1223085409", "51106019359", "379d141c-e681-4e11-839d-64f8b9b924b6", "Kem đánh răng trắng sáng EUTHYMOL Whitening 20G", "20g", "EUTHYMOL", "HB", "Sắc Đẹp", "Chăm sóc răng miệng", "Hàng tặng kèm combo", "LG Premium Care", "https://shopee.vn/-HB-GIFT-Kem-%C4%91%C3%A1nh-r%C4%83ng-tr%E1%BA%AFng-s%C3%A1ng-EUTHYMOL-Whitening-20G-i.1223085409.51106019359", "https://cdn2-retail-images.kiotviet.vn/2026/06/04/khosample/e5c534bdeaf64befbbd1b016b0d62f21.png", "45000", "35000", "MIN", "Uyên", "Tuýp", "L6", "05/03/2028", "Còn nguyên", "", "", ""], ["1306398160", "40522198934", "54cd890d-fa2d-4ebf-b182-8c7ef49fc72b", "Lotion Cân Bằng Ẩm & Hỗ Trợ Làm Dịu Da Snowy Region 160ml", "160ml", "CHANDO", "HB", "Sắc Đẹp", "Chăm sóc da mặt", "Mẫu chụp ảnh sản phẩm", "Chando Himalaya", "https://shopee.vn/a-i.1306398160.40522198934", "https://cdn2-retail-images.kiotviet.vn/2026/08/06/khosample/0f6f2e6ccfda43918dbf10deeec4e19b.png", "329000", "259000", "MIT", "Trang", "Chai", "G", "27/05/2028", "Còn nguyên", "", "", ""], ["462006215", "47612491570", "8ad3880c-f508-455e-bce3-15b61094222f", "⭐ PORELESS PRIMER POT - Primer hũ, 3 loại, che phủ lỗ chân lông 10g", "#01 Natural", "Peripera", "HB", "Sắc Đẹp", "Trang điểm", "Hàng mẫu livestream tháng 11", "Clio", "https://shopee.vn/a-i.462006215.47612491570", "https://cdn2-retail-images.kiotviet.vn/2026/07/31/khosample/dfed904254de46d5b17ba562286f2d44.png", "320000", "224000", "MIN", "Uyên", "Hũ", "L6", "15/12/2028", "Còn nguyên", "", "", ""], ["462006215", "28745081057", "1c567478-38c1-47c5-9233-0761f44311ca", "⭐ Bảng tạo khối V-shading Detail- 3 màu, 9,8g", "#01 Neutral", "Peripera", "HB", "Sắc Đẹp", "Trang điểm", "Mẫu quay video hướng dẫn", "Clio", "https://shopee.vn/a-i.462006215.28745081057", "https://cdn1-retail-images.kiotviet.vn/2026/07/31/khosample/523dcdd0480b4d4ba3f97473597849b5.png", "380000", "266000", "MIN", "Uyên", "Hộp", "L6", "29/04/2029", "Còn nguyên", "", "", ""], ["193849872", "42315753244", "76072fc9-3b51-453f-80a1-20e6536906d5", "Mặt Nạ Đất Sét Đậu Đỏ Beauty Of Joseon Red Bean Refreshing Pore Mask 140ml", "140ml", "Beauty of Joseon", "HB", "Sắc Đẹp", "Chăm sóc da mặt", "Mẫu dùng cho KOL review", "beautyhub.vn", "https://shopee.vn/a-i.193849872.42315753244", "https://cdn2-retail-images.kiotviet.vn/2026/07/02/khosample/d87d5eacbeb24d89af29e5b3e367c544.png", "395000", "299000", "MIT", "Hân", "Hũ", "G", "09/10/2027", "Đã sử dụng", "21/10/2026", "12 tháng", "Đã dùng 2 lần để quay video, mặt sản phẩm có vết lấy, nắp và màng trong còn giữ"], ["193849872", "56657358792", "5a536f4b-8434-48db-ae7c-ea5ed0aa0409", "Dầu Xả Chando Himalaya Volumizing & Hydrating Conditioner Cấp Ẩm & Làm Phồng Tóc 600g", "600g", "CHANDO", "HB", "Sắc Đẹp", "Chăm sóc tóc", "Hàng mẫu chương trình 12.12", "beautyhub.vn", "https://shopee.vn/D%E1%BA%A7u-X%E1%BA%A3-Chando-Himalaya-Volumizing-Hydrating-Conditioner-C%E1%BA%A5p-%E1%BA%A8m-L%C3%A0m-Ph%E1%BB%93ng-T%C3%B3c-600g-i.193849872.56657358792", "https://cdn2-retail-images.kiotviet.vn/2026/06/04/khosample/89bd0a37ba6c440c8819ef1a2f780eb5.png", "289000", "219000", "MIT", "Hân", "Chai", "G", "06/10/2028", "Còn nguyên", "", "", ""], ["1582983276", "52752493596", "7fc50d88-581a-46b2-a5d6-072edd6e72ae", "Bảng Phấn Mắt 12 màu CLIO Pro Eye Palette Air (7.2g)", "#02 Coral Pink", "CLIO", "HB", "Sắc Đẹp", "Trang điểm", "Mẫu chụp ảnh sản phẩm", "clio_beautystore", "https://shopee.vn/B%E1%BA%A3ng-Ph%E1%BA%A5n-M%E1%BA%AFt-12-m%C3%A0u-CLIO-Pro-Eye-Palette-Air-(7.2g)-i.1582983276.52752493596", "https://cdn2-retail-images.kiotviet.vn/2026/07/31/khosample/a5f6d44f07ae41b696ade01ea79195cd.png", "549000", "439000", "MIN", "Uyên", "Hộp", "L6", "17/02/2029", "Còn nguyên", "", "", ""], ["1771668082", "45013487618", "66b9fac6-e97d-405e-8fc6-3b701b6992eb", "Sữa Tắm Serum Dove Dưỡng Thể Tái Tạo Độ Ẩm Sáng Mịn Rạng Rỡ Chăm Sóc Dịu Nhẹ Cho Da Chai 500G", "500g", "Dove", "HB", "Sắc Đẹp", "Tắm & chăm sóc cơ thể", "Hàng tặng kèm combo", "dove_store", "https://shopee.vn/S%E1%BB%AFa-T%E1%BA%AFm-Serum-Dove-D%C6%B0%E1%BB%A1ng-Th%E1%BB%83-T%C3%A1i-T%E1%BA%A1o-%C4%90%E1%BB%99-%E1%BA%A8m-S%C3%A1ng-M%E1%BB%8Bn-R%E1%BA%A1ng-R%E1%BB%A1-Ch%C4%83m-S%C3%B3c-D%E1%BB%8Bu-Nh%E1%BA%B9-Cho-Da-Chai-500G-i.1771668082.45013487618", "https://cdn2-retail-images.kiotviet.vn/2026/07/15/khosample/739bb2c508864c02a0781da7b5515ff1.png", "245000", "189000", "LUCKY", "Trang", "Chai", "L6", "19/10/2027", "Còn nguyên", "", "", ""], ["1794130819", "48259589572", "eb5b8b14-49b1-49e4-abec-854a84e79cce", "Son Dưỡng Hiệu Chỉnh Sắc Môi Tự Nhiên LipIce Sheer Color (2.4g)", "Đỏ cherry", "LipIce Sheer Color", "HB", "Sắc Đẹp", "Trang điểm", "Mẫu dùng cho KOL review", "rohto_mentholatum_official", "https://shopee.vn/Son-D%C6%B0%E1%BB%A1ng-Hi%E1%BB%87u-Ch%E1%BB%89nh-S%E1%BA%AFc-M%C3%B4i-T%E1%BB%B1-Nhi%C3%AAn-LipIce-Sheer-Color-(2.4g)-i.1794130819.48259589572", "https://cdn2-retail-images.kiotviet.vn/2026/06/03/khosample/6e24b8668f50483bb7b1ecce9a053987.png", "85000", "69000", "MIT", "Đức", "Thỏi", "G", "26/04/2027", "Còn nguyên", "", "", ""], ["1794130819", "40730320119", "486a3c30-c607-417e-9285-4859bf360f5e", "Son Dưỡng Môi Có Màu LipIce Sheer Color Q 2.4g Hiệu Chỉnh Sắc Môi Tự Nhiên Hương Trà Ngọt Ngào", "Hồng đào", "LipIce Sheer Color", "HB", "Sắc Đẹp", "Trang điểm", "Hàng mẫu livestream tháng 11", "rohto_mentholatum_official", "https://shopee.vn/Son-D%C6%B0%E1%BB%A1ng-M%C3%B4i-C%C3%B3-M%C3%A0u-LipIce-Sheer-Color-Q-2.4g-Hi%E1%BB%87u-Ch%E1%BB%89nh-S%E1%BA%AFc-M%C3%B4i-T%E1%BB%B1-Nhi%C3%AAn-H%C6%B0%C6%A1ng-Tr%C3%A0-Ng%E1%BB%8Dt-Ng%C3%A0o-i.1794130819.40730320119", "https://cdn2-retail-images.kiotviet.vn/2026/06/03/khosample/1adce990e7fd4b75aad5584d92e1bcb3.png", "89000", "72000", "MIT", "Đức", "Thỏi", "G", "28/03/2027", "Còn nguyên", "", "", ""], ["1794130819", "47809620239", "71523c16-e49e-4dce-bfff-e5b922c1c3cc", "Xịt khử mùi hương nước hoa Refre Whitening Perfume 30ml (Tùy chọn)", "Hương Sweet Floral", "Refre", "HB", "Sắc Đẹp", "Tắm & chăm sóc cơ thể", "Mẫu quay video hướng dẫn", "rohto_mentholatum_official", "https://shopee.vn/X%E1%BB%8Bt-Kh%E1%BB%AD-M%C3%B9i-H%C6%B0%C6%A1ng-Hoa-H%C6%B0%C6%A1ng-T%E1%BB%B1-Nhi%C3%AAn-Refre-Ng%E1%BB%8Dt-Ng%C3%A0o-To%E1%BA%A3-H%C6%B0%C6%A1ng-L%C3%A2u-30ml-i.1794130819.47809620239", "https://cdn2-retail-images.kiotviet.vn/2026/06/03/khosample/1ed34ad3087f40e9852f3883a6dab7f9.png", "99000", "79000", "MIT", "Đức", "Chai", "G", "09/01/2027", "Đã sử dụng", "20/06/2026", "6 tháng", "Đã xịt thử khoảng 5 lần khi quay video hướng dẫn, chai còn khoảng 95%, nắp còn kín"], ["1794130819", "57359538769", "9696eb4a-52f9-4853-a19c-c59951d2e156", "Dung Dịch Dưỡng Da MELANO CC Brightening Lotion Rich 170ml Dưỡng Ẩm Làm Đều Màu Da", "170ml", "melano cc", "HB", "Sắc Đẹp", "Chăm sóc da mặt", "Hàng mẫu chương trình 12.12", "rohto_mentholatum_official", "https://shopee.vn/Dung-D%E1%BB%8Bch-D%C6%B0%E1%BB%A1ng-Da-MELANO-CC-Brightening-Lotion-Rich-170ml-D%C6%B0%E1%BB%A1ng-%E1%BA%A8m-L%C3%A0m-%C4%90%E1%BB%81u-M%C3%A0u-Da-i.1794130819.57359538769", "https://cdn2-retail-images.kiotviet.vn/2026/06/03/khosample/88bc2bd7363344339240653280ebeae0.png", "385000", "309000", "MIT", "Đức", "Chai", "G", "30/04/2028", "Còn nguyên", "", "", ""], ["1833626766", "44911614313", "48624a7b-fd9b-426b-b3f0-ee465a835713", "Combo 1 Bột Tẩy Vết Bẩn Quần Áo Oxi Action 500g+1 Xịt Tẩy Vết Bẩn Trước Khi Giặt Vanish Oxi Action Everyday Stains 500ml", "500g + 500ml", "Vanish", "FMCG", "Nhà cửa & Đời sống", "Chất tẩy rửa", "Hàng tặng kèm combo", "vanish_official", "https://shopee.vn/a-i.1833626766.44911614313", "https://cdn2-retail-images.kiotviet.vn/2026/07/16/khosample/0363e24901bb4b409fb31e5f4395a980.png", "259000", "199000", "LUCKY", "Khang", "Bộ", "L6", "04/03/2028", "Còn nguyên", "", "", ""], ["1431787676", "55608930074", "247ce034-ece3-4eb9-966b-b41fd646866f", "Sữa chống nắng dành cho mặt Cancer Council invisible fluid SPF50+ kết cấu mỏng nhẹ, thấm nhanh 50ml CA0002", "50ml", "Cancer Council", "HB", "Sắc Đẹp", "Chăm sóc da mặt", "Mẫu chụp ảnh sản phẩm", "cancercouncil.vn", "https://shopee.vn/S%E1%BB%AFa-ch%E1%BB%91ng-n%E1%BA%AFng-Cancer-Council-SPF50-k%E1%BA%BFt-c%E1%BA%A5u-m%E1%BB%8Fng-nh%E1%BA%B9-50ml-CA0002-i.1431787676.55608930074", "https://cdn2-retail-images.kiotviet.vn/2026/06/17/khosample/7eaecd03cbd94652b06a1d1b698c0515.png", "490000", "399000", "MIN", "Lan Thi", "Tuýp", "L6", "01/07/2027", "Còn nguyên", "", "", ""], ["1431787676", "42430081245", "ee8e84e5-0695-43ef-bf27-ff8febabeb5e", "Son dưỡng môi chống nắng chiết xuất Raspberry Cancer Council SPF50+ 15g CA0009", "15g", "Cancer Council", "HB", "Sắc Đẹp", "Chăm sóc da mặt", "Mẫu dùng cho KOL review", "cancercouncil.vn", "https://shopee.vn/Son-d%C6%B0%E1%BB%A1ng-m%C3%B4i-ch%E1%BB%91ng-n%E1%BA%AFng-chi%E1%BA%BFt-xu%E1%BA%A5t-Raspberry-Cancer-Council-SPF50-15g-CA0009-i.1431787676.42430081245", "https://cdn2-retail-images.kiotviet.vn/2026/06/17/khosample/67ca6265c70546dc9e1bbbdf508c9e27.png", "220000", "179000", "MIN", "Lan Thi", "Thỏi", "L6", "01/08/2027", "Còn nguyên", "", "", ""], ["1334586912", "44717720580", "3cb08e9f-318e-4184-86a9-c7d133d71f6d", "Khăn Len Quàng Cổ WHO.A.U Steve Cable Muffler_WHAMGBT21A", "(20) Red", "WHO.A.U", "Fashion", "Thời Trang Nữ", "Phụ kiện thời trang", "Mẫu chụp lookbook thu đông", "whoau_vietnam", "https://shopee.vn/a-i.1334586912.44717720580", "https://placehold.co/600x600/png?text=WHO.A.U", "929000", "836100", "MIN", "Đức", "Cái", "L6", "31/12/2030", "Còn nguyên", "", "", ""], ["1334586912", "55668612447", "089e84da-eed7-4dfd-88db-1840221304ec", "Áo Khoác Phao WHO.A.U Steve Corduroy Padding_WHJPGBV13F", "(39) Ivory,(85) S", "WHO.A.U", "Fashion", "Thời Trang Nữ", "Áo khoác", "Mẫu chụp lookbook thu đông", "whoau_vietnam", "https://shopee.vn/a-i.1334586912.55668612447", "https://placehold.co/600x600/png?text=WHO.A.U", "2319000", "2087100", "MIN", "Đức", "Cái", "L6", "31/12/2030", "Còn nguyên", "", "", ""], ["1334586912", "48369241784", "3be64871-1dc5-4bc6-9a3c-a9d848a5ab71", "Áo Khoác 2 Mặt WHO.A.U Steve Reversible Puffer Padding(U)[B]_WHJPGBV11U", "(39) Ivory,(100) L", "WHO.A.U", "Fashion", "Thời Trang Nữ", "Áo khoác", "Mẫu livestream thời trang", "whoau_vietnam", "https://shopee.vn/a-i.1334586912.48369241784", "https://placehold.co/600x600/png?text=WHO.A.U", "2319000", "2087100", "MIN", "Đức", "Cái", "L6", "31/12/2030", "Còn nguyên", "", "", ""], ["174232562", "49218825272", "9dd75b0d-83f1-4fc7-8f71-ca8eb1e39116", "Giày Clog Nữ Skechers Foamies Max Cushioning Elite Carnations Thường Ngày - 111699-OWBL", "Off White/Blue,US: 5", "Skechers", "Fashion", "Giày Dép Nữ", "Giày đế bằng", "Mẫu quay video try-on", "skechers_official", "https://shopee.vn/a-i.174232562.49218825272", "https://placehold.co/600x600/png?text=Skechers", "1790000", "1253000", "MIN", "Đức", "Đôi", "L6", "31/12/2030", "Còn nguyên", "", "", ""], ["174232562", "55518018637", "e126149b-59f7-4e73-92c4-e3e4c82d1374", "Giày Búp Bê Nữ Skechers Slip-Ins Modern Comfort Graceful Trend Seeker Thường Ngày - 100970-LIL Air-Cooled Memory Foam", "Lilac,US: 7", "Skechers", "Fashion", "Giày Dép Nữ", "Giày đế bằng", "Mẫu quay video try-on", "skechers_official", "https://shopee.vn/a-i.174232562.55518018637", "https://placehold.co/600x600/png?text=Skechers", "1790000", "1700500", "MIN", "Đức", "Đôi", "L6", "31/12/2030", "Còn nguyên", "", "", ""], ["174232562", "41634959154", "95d9c14d-a8f4-4656-aa70-959acd07e534", "Giày Thể Thao Nữ Skechers Slip-Ins Sport Active Virtue Mystic Thường Ngày - 104747-BKGY Air-Cooled Memory Foam", "Black/Gray,US: 7", "Skechers", "Fashion", "Giày Dép Nữ", "Giày thể thao", "Mẫu livestream thời trang", "skechers_official", "https://shopee.vn/a-i.174232562.41634959154", "https://placehold.co/600x600/png?text=Skechers", "1990000", "1990000", "MIN", "Đức", "Đôi", "L6", "31/12/2030", "Còn nguyên", "", "", ""], ["1664782144", "57868253630", "f82fe8a7-0ba5-42d5-983c-7251facb72d1", "Nước hoa nam Carolina Herrera Bad Boy Cobalt Absolute Eau de Parfum Absolute 50ml", "50ML", "Carolina Herrera", "HB", "Sắc Đẹp", "Nước hoa", "Mẫu test mùi cho KOL", "Carolina Herrera", "https://shopee.vn/a-i.1664782144.57868253630", "https://placehold.co/600x600/png?text=Carolina+Herrera", "3400000", "3399000", "MIN", "Uyên", "Chai", "L6", "15/06/2029", "Đã sử dụng", "12/09/2026", "36 tháng", "Đã xịt test mùi khoảng 10 lần, chai còn khoảng 90%, hộp giấy hơi móp góc"]];
+const e=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const vnd=v=>v?Number(v).toLocaleString('vi-VN')+'₫':'—';
+const now=()=>{const d=new Date();return d.toLocaleDateString('vi-VN')+' '+d.toTimeString().slice(0,5)};
+const I={tag:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.4"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>',
+ dash:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ kho:'<path d="M3 21V9l9-6 9 6v12M9 21v-6h6v6"/>', user:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6"/>',
+ shop:'<path d="M4 9.5L5.6 4h12.8L20 9.5M4 9.5V20h16V9.5M10 20v-4.5h4V20"/>', box:'<path d="M3.5 7.5h17v-3h-17zM5 7.5l.7 11a2 2 0 0 0 2 1.9h8.6a2 2 0 0 0 2-1.9l.7-11M10 11.5h4"/>',
+ imp:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>', bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/>',
+ kol:'<path d="M20 12v8H4v-8M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/>',
+ scan:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M10 10v4M13 10v4M16.5 10v4"/>', cat:'<path d="M4 6h16M4 12h10M4 18h7"/>',
+ log:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
+const NAV=[['','dash','Tổng quan'],['Thiết lập · làm 1 lần'],['kho','kho','1. Kho & studio'],['users','user','2. Tài khoản'],['cats','cat','3. Danh mục'],['config','bell','4. Cấu hình'],
+ ['Dữ liệu · mỗi phiên live'],['imports','imp','5. Nhập file'],['shops','shop','6. Shop & PIC'],['products','box','7. Sản phẩm'],['brands','tag','8. Thương hiệu'],
+ ['Theo dõi · chỉ xem'],['lookup','search','9. Tra cứu hàng'],['logs','log','10. Nhật ký']];
+// ---------- dữ liệu ----------
+const KHO=[{code:'LUCKY',name:'Kho LUCKY',toa:'Toà BK',tang:'Lầu 6',loc:'L6',leader:'Lucky'},{code:'MIN',name:'Kho MIN',toa:'Toà BK',tang:'Lầu 6',loc:'L6',leader:'Min'},{code:'MIT',name:'Kho MIT',toa:'Toà BK',tang:'Lầu G',loc:'G',leader:'Mít'}];
+const STUDIOS=[['ST2','Studio 2','Lầu 2'],['ST3','Studio 3','Lầu 3'],['ST5','Studio 5','Lầu 5']];
+const KC={LUCKY:'#8C5A2B',MIN:'#D9661F',MIT:'#5B6472'};const palette=['#2A9D8F','#7A5195','#3D5A80'];
+const SHOPS=[];D.forEach(r=>{let s=SHOPS.find(x=>x.id===r[0]);if(!s){s={id:r[0],name:r[10],kho:r[15],ind:r[6],pics:[]};SHOPS.push(s)}if(r[16]&&!s.pics.includes(r[16]))s.pics.push(r[16])});
+const USERS=[{n:'Minh',em:'minh@beyondk.vn',role:'Super Admin',kho:'Tất cả',st:'active'},{n:'Phụng',em:'phung@beyondk.vn',role:'Quản kho',kho:'Tất cả',st:'active'}];
+KHO.forEach(k=>USERS.push({n:k.leader,em:k.leader.toLowerCase().replace('í','i')+'@beyondk.vn',role:'PIC chính',kho:k.code,st:'active'}));
+const picSeen={};SHOPS.forEach(s=>s.pics.forEach(p=>{const key=p+'|'+s.kho;if(!picSeen[key]){picSeen[key]=1;USERS.push({n:p,em:p.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/\s/g,'')+'.'+s.kho.toLowerCase()+'@beyondk.vn',role:'PIC phụ',kho:s.kho,st:'active'})}}));
+USERS.push({n:'KOL Vy',em:'vy.kol@beyondk.vn',role:'KOL',kho:'—',st:'active'},{n:'KOL Bảo',em:'bao.kol@beyondk.vn',role:'KOL',kho:'—',st:'locked'});
+USERS.forEach((u,i)=>{u.created='0'+(1+i%9)+'/11/2026';u.last=u.st==='locked'?'—':(20+i%6)+'/11/2026 '+String(8+i%10).padStart(2,'0')+':'+String((i*7)%60).padStart(2,'0')});
+const LOANS=[{kol:'KOL Vy',sp:'⭐ MOOD BLUR BALM STICK – 09 HIP BROWN',shop:'462006215',qty:1,at:'22/11/2026',due:'06/12/2026',st:'on_loan'},{kol:'KOL Vy',sp:'Bảng Phấn Mắt 12 màu CLIO Pro Eye Palette Air',shop:'1582983276',qty:1,at:'10/11/2026',due:'24/11/2026',st:'returned'},{kol:'KOL Bảo',sp:'Kem chống nắng body Sunplay Skin Aqua',shop:'138781248',qty:2,at:'02/11/2026',due:'16/11/2026',st:'overdue'}];
+const PRODUCTS=D.map((r,i)=>({id:i,shop:r[0],item:r[1],name:r[3],brand:r[5],kho:r[15],price:r[13],deal:r[14],src:'deal_list',ret:i%3!==1}));
+const IMPORTS=[{f:'shop_pic_dealist_live_15-11.csv',by:'Minh',at:'15/11/2026 09:12',c:25,o:0,u:0,er:0},{f:'shop_pic_dealist_live_20-11.csv',by:'Minh',at:'20/11/2026 14:40',c:3,o:4,u:18,er:1}];
+const DEVICES=[{c:'HH-LUCKY',kho:'LUCKY',st:'active',seen:'25/11/2026 17:02'},{c:'HH-MIN',kho:'MIN',st:'active',seen:'25/11/2026 16:48'},{c:'HH-MIT',kho:'MIT',st:'active',seen:'24/11/2026 18:10'}];
+const SET={near_expiry_days:90,storage_months_return_brand:3,storage_months_no_return:3,loan_max_qty:3,loan_max_days:14,popup:true};
+const CATS={tinhtrang:['Còn nguyên','Đã mở seal','Đã dùng thử','Móp / xước vỏ hộp','Thiếu phụ kiện','Hư hỏng'],sudung:['Chưa dùng','Đã dùng'],lydo:['Trả brand','Thanh lý','Event / Minigame (Diệp Lê)','Tặng / tiêu hao'],nganh:['HB','Fashion','FMCG','ELHA','Lifestyle','MKB'],donvi:['Chai','Lọ','Tuýp','Hũ','Thỏi','Hộp','Gói','Bộ','Cái','Đôi'],mucdich:['Live Mega','Live Daily','Event / Minigame','KOL mượn']};
+const LOGS=[{at:'20/11/2026 14:41',by:'Minh',what:'Import file shop_pic_dealist_live_20-11.csv',d:'3 tạo mới · 4 ghi đè · 1 lỗi'},{at:'20/11/2026 14:41',by:'Minh',what:'Ghi đè sản phẩm 45662488099',d:'<span class="diff">Giá deal: <s>292.000</s> → <b>274.890</b></span>'},{at:'18/11/2026 10:05',by:'Minh',what:'Đổi PIC phụ shop 1306398160',d:'<span class="diff"><s>Hân</s> → <b>Trang</b></span>'}];
+const log=(what,d)=>LOGS.unshift({at:now(),by:'Minh',what,d:d||''});
+const ALIAS={devices:'kho',warn:'config',loan:'config'};let cur=location.hash.slice(1)||'';cur=ALIAS[cur]||cur;
+// ---------- khung ----------
+function drawNav(){document.getElementById('nav').innerHTML=NAV.map(n=>n.length===1?`<div class="grp">${n[0]}</div>`:`<a data-s="${n[0]}" class="${cur===n[0]||(cur==='khodetail'&&n[0]==='kho')||(cur==='userdetail'&&n[0]==='users')?'on':''}"><svg viewBox="0 0 24 24">${I[n[1]]}</svg>${n[2]}</a>`).join('')}
+document.getElementById('nav').onclick=ev=>{const a=ev.target.closest('a');if(!a)return;cur=a.dataset.s;location.hash=cur;render()};
+function hdr(t,sub,acts){return `<div class="top"><div><h1>${t}</h1><p>${sub}</p></div><div class="acts">${acts||''}</div></div>`}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,2400)}
+const kname=c=>`<span class="kdot" style="--k:${KC[c]||'#999'}">${e(c)}</span>`;
+function render(){drawNav();const m=document.getElementById('main');m.innerHTML=(V[cur]||V[''])();window.scrollTo(0,0);(A[cur]||(()=>{}))()}
+// ---------- modal ----------
+function modal(title,sub,fields,onSave,saveLbl){const md=document.getElementById('md');
+ md.innerHTML=`<div class="mh"><div><h2>${title}</h2><p>${sub||''}</p></div><button class="x" data-x>✕</button></div><div class="mb"><div class="err" id="merr" hidden></div>${fields}</div><div class="mf"><button class="btn" data-x>Hủy</button><button class="btn p" id="msave">${saveLbl||'Lưu'}</button></div>`;
+ document.getElementById('ov').hidden=false;md.querySelectorAll('[data-x]').forEach(b=>b.onclick=closeM);
+ document.getElementById('msave').onclick=()=>{const r=onSave();if(r===true){closeM()}else if(r){const er=document.getElementById('merr');er.textContent=r;er.hidden=false}}}
+function closeM(){document.getElementById('ov').hidden=true}
+document.getElementById('ov').onclick=ev=>{if(ev.target.id==='ov')closeM()};
+const val=id=>(document.getElementById(id)?.value||'').trim();
+const khoOpts=sel=>KHO.map(k=>`<option ${k.code===sel?'selected':''}>${k.code}</option>`).join('');
+// ---------- phân trang ----------
+const PG={shops:{p:1,n:20},products:{p:1,n:20},kho:{p:1,n:20},ushops:{p:1,n:20},lookup:{p:1,n:20}};
+function paged(key,L){const s=PG[key];const pages=Math.max(1,Math.ceil(L.length/s.n));if(s.p>pages)s.p=pages;return{rows:L.slice((s.p-1)*s.n,s.p*s.n),pages,total:L.length}}
+function pagerHtml(key,r){const s=PG[key];const from=r.total?(s.p-1)*s.n+1:0,to=Math.min(s.p*s.n,r.total);
+ let nums=[];for(let i=1;i<=r.pages;i++){if(i===1||i===r.pages||Math.abs(i-s.p)<=1)nums.push(i);else if(nums[nums.length-1]!=='…')nums.push('…')}
+ return `<div class="pager" data-pg="${key}"><span>Hiển thị <b style="color:var(--ink)">${from}–${to}</b> / ${r.total}</span>
+  <div class="pg"><button data-p="${s.p-1}" ${s.p<=1?'disabled':''}>‹</button>${nums.map(n=>n==='…'?'<span style="padding:0 4px">…</span>':`<button data-p="${n}" class="${n===s.p?'on':''}">${n}</button>`).join('')}<button data-p="${s.p+1}" ${s.p>=r.pages?'disabled':''}>›</button></div>
+  <label style="display:flex;align-items:center;gap:6px">Mỗi trang <select data-n>${[20,50,100].map(n=>`<option ${n===s.n?'selected':''}>${n}</option>`).join('')}</select></label></div>`}
+function bindPager(){document.querySelectorAll('[data-pg]').forEach(w=>{const s=PG[w.dataset.pg];
+ w.querySelectorAll('button[data-p]').forEach(b=>b.onclick=()=>{s.p=+b.dataset.p;render()});w.querySelector('[data-n]').onchange=ev=>{s.n=+ev.target.value;s.p=1;render()}})}
+// ---------- các trang ----------
+const V={},A={};
+V['']=()=>{const ret=PRODUCTS.filter(p=>p.ret).length;
+ return hdr('Tổng quan trang ADMIN','Cấu hình hệ thống và dữ liệu nền cho SampleFlow · cập nhật '+now())+
+ `<div class="grid g4"><div class="card kpi dark"><span>Kho</span><b>${KHO.length}</b><small>${STUDIOS.length} studio live</small></div>
+  <div class="card kpi"><span>Shop</span><b>${SHOPS.length}</b><small>${SHOPS.filter(s=>!s.pics.length).length} shop chưa có PIC phụ</small></div>
+  <div class="card kpi"><span>Sản phẩm</span><b>${PRODUCTS.length}</b><small>${ret} cần trả lại Brand</small></div>
+  <div class="card kpi"><span>Tài khoản</span><b>${USERS.length}</b><small>${USERS.filter(u=>u.role==='KOL').length} KOL</small></div></div>
+ <div class="grid g2" style="margin-top:16px">
+  <div class="card"><div class="hd"><h3>Việc cần làm</h3></div><div class="pad" style="display:grid;gap:10px">
+   ${[['Import shop + PIC + deal list cho phiên live tiếp theo','imports','Mở import'],['1 dòng lỗi trong lần import 20/11 chưa xử lý','imports','Xem lỗi'],['Kiểm tra lại ngưỡng cảnh báo cận date','config','Cấu hình'],['KOL Bảo đang bị khoá','users','Xem tài khoản']].map(t=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#FAF9F6"><span>${t[0]}</span><button class="btn sm" data-go="${t[1]}">${t[2]}</button></div>`).join('')}
+  </div></div>
+  <div class="card"><div class="hd"><h3>Thao tác gần đây</h3><button class="btn sm" data-go="logs">Xem tất cả</button></div>
+   <table><tbody>${LOGS.slice(0,4).map(l=>`<tr><td style="width:130px;color:var(--mut)">${l.at}</td><td>${e(l.what)}<div style="color:var(--mut);font-size:12px">${l.d}</div></td></tr>`).join('')}</tbody></table></div>
+ </div>`};
+A['']=()=>document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{cur=b.dataset.go;location.hash=cur;render()});
+
+V.kho=()=>hdr('Vị trí & kho','Kho (nhánh) và studio live. Mỗi kho có 1 PIC chính và các PIC phụ (không giới hạn số lượng).','<button class="btn" id="addSt">＋ Thêm studio</button><button class="btn p" id="addKho">＋ Tạo kho mới</button>')+
+ `<div class="grid g3">${KHO.map((k,i)=>{const n=USERS.filter(u=>u.role==='PIC phụ'&&u.kho===k.code).length;
+  return `<div class="card kho"><div class="t"><span class="kdot" style="--k:${KC[k.code]||palette[i%3]}"></span><b>${e(k.name)}</b><span class="tag t-mut" style="margin-left:auto">${e(k.code)}</span></div>
+   <div class="meta"><div><span>Toà</span><b>${e(k.toa)}</b></div><div><span>Tầng</span><b>${e(k.tang)}</b></div><div><span>PIC chính</span><b>${e(k.leader)}</b></div><div><span>PIC phụ</span><b>${n}</b></div><div><span>Shop</span><b>${SHOPS.filter(s=>s.kho===k.code).length}</b></div><div><span>Máy quét</span><b>${DEVICES.filter(d=>d.kho===k.code).map(d=>e(d.c)).join(', ')||'—'}</b></div></div>
+   <div style="display:flex;gap:6px;margin-top:14px"><button class="btn sm" data-ek="${i}">Sửa</button><button class="btn sm" data-vk="${i}">Xem kho</button><button class="btn sm del" data-dk="${i}" style="margin-left:auto">Xoá</button></div></div>`}).join('')}</div>
+ <div class="card" style="margin-top:16px"><div class="hd"><h3>Studio live</h3><small>Chọn khi quét xuất Live Mega / Live Daily · bấm vào dòng để sửa</small></div>
+ <table><thead><tr><th>Mã</th><th>Tên</th><th>Tầng</th><th>Loại</th><th></th></tr></thead><tbody>${STUDIOS.map(s=>`<tr data-es="${STUDIOS.indexOf(s)}" style="cursor:pointer" title="Bấm để sửa"><td><b>${s[0]}</b></td><td>${s[1]}</td><td>${s[2]}</td><td><span class="tag t-y">Studio live</span></td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-es2="${STUDIOS.indexOf(s)}">Sửa</button> <button class="btn sm del" data-ds="${STUDIOS.indexOf(s)}">Xoá</button></td></tr>`).join('')}</tbody></table></div>`;
+A.kho=()=>{const form=k=>`<div class="f"><label>Toà <i>*</i></label><input id="fToa" value="${e(k?.toa||'')}" placeholder="vd Toà BK"></div><div class="f"><label>Tầng <i>*</i></label><input id="fTang" value="${e(k?.tang||'')}" placeholder="vd Lầu 4"></div>
+  <div class="f full"><label>Tên kho <i>*</i></label><input id="fName" value="${e(k?.name||'')}" placeholder="vd Kho SUNNY"></div>
+  <div class="f full"><label>PIC chính <i>*</i></label><input id="fLead" value="${e(k?.leader||'')}" placeholder="Tên PIC chính"></div>
+  <div class="f full"><label>PIC phụ</label><input id="fStaff" placeholder="Tên, cách nhau bằng dấu phẩy"><span class="hint">Không giới hạn số PIC phụ.</span></div>`;
+ document.getElementById('addKho').onclick=()=>modal('Tạo kho mới','Toà – Tầng – Tên kho – PIC chính, PIC phụ',form(),()=>{
+  const toa=val('fToa'),tang=val('fTang'),name=val('fName'),lead=val('fLead'),staff=val('fStaff').split(',').map(s=>s.trim()).filter(Boolean);
+  if(!toa||!tang||!name||!lead)return 'Vui lòng nhập đủ Toà, Tầng, Tên kho và PIC chính.';
+  if(KHO.some(k=>k.name.toLowerCase()===name.toLowerCase()))return 'Tên kho đã tồn tại.';
+  const base=name.replace(/^kho\s+/i,'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/gi,'D').toUpperCase().replace(/[^A-Z0-9]/g,'')||'KHO';let code=base,n=2;while(KHO.some(k=>k.code===code))code=base+(n++);
+  KHO.push({code,name,toa,tang,loc:tang,leader:lead});USERS.push({n:lead,em:'',role:'PIC chính',kho:code,st:'active'});staff.forEach(p=>USERS.push({n:p,em:'',role:'PIC phụ',kho:code,st:'active'}));
+  log('Tạo kho mới '+code,`${toa} · ${tang} · PIC chính ${lead}`);toast('Đã tạo '+name);render();return true},'Tạo kho');
+ document.querySelectorAll('[data-ek]').forEach(b=>b.onclick=()=>{const k=KHO[+b.dataset.ek];
+  let P=USERS.filter(u=>u.role==='PIC phụ'&&u.kho===k.code).map(u=>u.n);const P0=[...P];
+  modal('Sửa '+k.name,'Thay đổi được lưu vào nhật ký',form(k).replace(/<div class="f full"><label>PIC phụ[\s\S]*$/,'')+
+   `<div class="f full"><label>PIC phụ</label><div class="tg" id="ptg" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:42px;border:1px solid #E2E0DA;border-radius:11px;padding:6px 8px"></div>
+    <span class="hint" id="phint"></span></div>`,()=>{
+  const old={...k};k.toa=val('fToa')||k.toa;k.tang=val('fTang')||k.tang;k.name=val('fName')||k.name;k.leader=val('fLead')||k.leader;
+  const add=P.filter(p=>!P0.includes(p)),del=P0.filter(p=>!P.includes(p));
+  USERS.splice(0,USERS.length,...USERS.filter(u=>!(u.role==='PIC phụ'&&u.kho===k.code&&del.includes(u.n))));
+  add.forEach(n=>USERS.push({n,em:'',role:'PIC phụ',kho:k.code,st:'active'}));
+  SHOPS.filter(s=>s.kho===k.code).forEach(s=>s.pics=s.pics.filter(p=>!del.includes(p)));
+  const ch=['toa','tang','name','leader'].filter(f=>old[f]!==k[f]).map(f=>`<span class="diff">${f}: <s>${e(old[f])}</s> → <b>${e(k[f])}</b></span>`);
+  if(add.length||del.length)ch.push(`<span class="diff">PIC phụ: <s>${e(P0.join(', ')||'—')}</s> → <b>${e(P.join(', ')||'—')}</b></span>`);
+  log('Sửa kho '+k.code,ch.join(' · ')||'Không đổi');toast('Đã lưu');render();return true});
+  const draw=()=>{const g=document.getElementById('ptg');const nShops=n=>SHOPS.filter(s=>s.kho===k.code&&s.pics.includes(n)).length;
+   g.innerHTML=P.map((p,x)=>`<span class="ph" style="font-size:12.5px;padding:4px 6px 4px 11px;display:inline-flex;gap:6px;align-items:center">${e(p)}${nShops(p)?` <span style="color:var(--mut)">· ${nShops(p)} shop</span>`:''}<b data-rm="${x}" style="cursor:pointer;color:#6B7280;font-weight:400;padding:0 3px">✕</b></span>`).join('')+
+    `<input id="pin" placeholder="Nhập tên rồi nhấn Enter" style="border:0;outline:0;flex:1;min-width:150px;height:28px;font:13px 'Roboto'">`;
+   const rm=P.filter(p=>!P.includes(p));const gone=P0.filter(p=>!P.includes(p)&&nShops(p));
+   document.getElementById('phint').innerHTML=gone.length?`<span style="color:#B45309">Bỏ ${gone.map(e).join(', ')}: các shop họ đang phụ trách sẽ chuyển sang "Chưa có PIC phụ".</span>`:'Bấm ✕ để bỏ, nhập tên để thêm.';
+   g.querySelectorAll('[data-rm]').forEach(x=>x.onclick=()=>{P.splice(+x.dataset.rm,1);draw()});
+   const inp=document.getElementById('pin');if(inp){inp.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();const v=inp.value.trim();if(v&&!P.includes(v)){P.push(v);draw();document.getElementById('pin')?.focus()}}}}};
+  draw()});
+ document.querySelectorAll('[data-vk]').forEach(b=>b.onclick=()=>{selKho=KHO[+b.dataset.vk].code;kq='';kp='';PG.kho.p=1;cur='khodetail';location.hash=cur;render()});
+ document.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{const k=KHO[+b.dataset.dk];const ns=SHOPS.filter(s=>s.kho===k.code).length,nu=USERS.filter(u=>u.kho===k.code).length,nd=DEVICES.filter(d=>d.kho===k.code).length;
+  if(ns||nu||nd){modal('Chưa xoá được '+k.name,'Kho vẫn còn dữ liệu đang dùng',`<div class="full" style="display:grid;gap:8px;font-size:13px">
+   <div>Cần chuyển hết dữ liệu sang kho khác trước khi xoá:</div>
+   ${ns?`<div>• <b>${ns}</b> shop (và sản phẩm, hàng trong kho của các shop này)</div>`:''}${nu?`<div>• <b>${nu}</b> tài khoản PIC chính / PIC phụ</div>`:''}${nd?`<div>• <b>${nd}</b> máy quét</div>`:''}
+   <div style="color:var(--mut)">Lịch sử nhập / xuất cũ của kho vẫn được giữ để tra cứu.</div></div>`,()=>true,'Đã hiểu');return}
+  modal('Xoá '+k.name+'?','Không còn shop, tài khoản, máy quét nào thuộc kho này.',`<div class="f full"><label>Nhập mã kho <b>${e(k.code)}</b> để xác nhận</label><input id="cfK" placeholder="${e(k.code)}"></div>`,()=>{
+   if(val('cfK').toUpperCase()!==k.code)return 'Mã kho không khớp.';KHO.splice(+b.dataset.dk,1);log('Xoá kho '+k.code,`${e(k.toa)} · ${e(k.tang)}`);toast('Đã xoá '+k.name);render();return true},'Xoá kho')});
+ const editSt=x=>{const s=STUDIOS[x];modal('Sửa studio '+s[0],'Thay đổi được lưu vào nhật ký',`<div class="f"><label>Mã <i>*</i></label><input id="eC" value="${e(s[0])}"></div><div class="f"><label>Tầng <i>*</i></label><input id="eT" value="${e(s[2])}"></div><div class="f full"><label>Tên</label><input id="eN" value="${e(s[1])}"></div>
+   <div class="full hint" style="font-size:11.5px;color:#9CA3AF">Đổi mã studio: các phiếu xuất cũ vẫn giữ lịch sử theo mã cũ.</div>`,()=>{
+   const c=val('eC').toUpperCase(),tg=val('eT'),n=val('eN')||c;if(!c||!tg)return 'Nhập mã và tầng.';if(STUDIOS.some((o,i)=>i!==x&&o[0]===c))return 'Mã studio đã tồn tại.';
+   const old=[...s];STUDIOS[x]=[c,n,tg];const ch=[['Mã',0],['Tên',1],['Tầng',2]].filter(([,i])=>old[i]!==STUDIOS[x][i]).map(([l,i])=>`<span class="diff">${l}: <s>${e(old[i])}</s> → <b>${e(STUDIOS[x][i])}</b></span>`);
+   log('Sửa studio '+old[0],ch.join(' · ')||'Không đổi');toast('Đã lưu studio '+c);render();return true})};
+ document.querySelectorAll('[data-es]').forEach(r=>r.onclick=ev=>{if(ev.target.closest('button'))return;editSt(+r.dataset.es)});
+ document.querySelectorAll('[data-es2]').forEach(b=>b.onclick=()=>editSt(+b.dataset.es2));
+ document.querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{const s=STUDIOS[+b.dataset.ds];
+  modal('Xoá studio '+s[0]+'?','Hàng đang ở studio này phải được chuyển đi trước.',`<div class="full" style="font-size:13px;color:var(--mut)">Studio sẽ không còn trong danh sách chọn khi quét xuất live. Lịch sử xuất / chuyển studio cũ vẫn được giữ.</div>`,()=>{
+   STUDIOS.splice(+b.dataset.ds,1);log('Xoá studio '+s[0],s[2]);toast('Đã xoá studio '+s[0]);render();return true},'Xoá studio')});
+ document.getElementById('addSt').onclick=()=>modal('Thêm studio live','',`<div class="f"><label>Mã <i>*</i></label><input id="sC" placeholder="vd ST4"></div><div class="f"><label>Tầng <i>*</i></label><input id="sT" placeholder="vd Lầu 4"></div><div class="f full"><label>Tên</label><input id="sN" placeholder="vd Studio 4"></div>`,()=>{
+  if(!val('sC')||!val('sT'))return 'Nhập mã và tầng.';STUDIOS.push([val('sC').toUpperCase(),val('sN')||val('sC'),val('sT')]);log('Thêm studio '+val('sC').toUpperCase());render();return true})};
+
+let uf='Tất cả';
+V.users=()=>{const roles=['Tất cả','Super Admin','Quản kho','PIC chính','PIC phụ','KOL'];const L=USERS.filter(u=>uf==='Tất cả'||u.role===uf);
+ return hdr('Tài khoản & phân quyền','Phân quyền từ cao xuống thấp: Super Admin → Quản kho → PIC chính → PIC phụ → KOL.','<button class="btn p" id="addU">＋ Thêm tài khoản</button>')+
+ `<div class="card"><div class="filters"><div class="seg" id="uSeg">${roles.map(r=>`<button class="${uf===r?'on':''}">${r}</button>`).join('')}</div><span style="margin-left:auto;color:var(--mut)">${L.length} tài khoản</span></div>
+ <table><thead><tr><th>Tên</th><th>Email</th><th>Vai trò</th><th>Kho</th><th>Quyền chính</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+ ${L.map(u=>{const i=USERS.indexOf(u);const q={'Super Admin':'Trang ADMIN, toàn quyền','Quản kho':'Xem cả các kho, nhập / sửa hỗ trợ','PIC chính':'Duyệt xuất kho, quản lý shop của kho','PIC phụ':'Nhận hàng, nhập liệu, sửa dữ liệu shop cùng kho','KOL':'Chỉ tạo yêu cầu mượn (link riêng)'}[u.role];
+  return `<tr data-u="${i}" style="cursor:pointer" title="Xem chi tiết"><td><b>${e(u.n)}</b></td><td style="color:var(--mut)">${e(u.em||'—')}</td><td><span class="tag ${u.role==='Super Admin'?'t-y':u.role==='KOL'?'t-mut':'t-ok'}">${u.role}</span></td><td>${KC[u.kho]?kname(u.kho):e(u.kho)}</td><td style="color:var(--mut);font-size:12px">${q}</td>
+  <td>${u.st==='active'?'<span class="tag t-ok">Hoạt động</span>':'<span class="tag t-err">Đã khoá</span>'}</td><td style="text-align:right">${u.role!=='Super Admin'?`<button class="btn sm" data-lk="${i}">${u.st==='active'?'Khoá':'Mở khoá'}</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`};
+A.users=()=>{document.querySelectorAll('[data-u]').forEach(r=>r.onclick=ev=>{if(ev.target.closest('button'))return;selU=+r.dataset.u;uq='';PG.ushops.p=1;cur='userdetail';location.hash=cur;render()});document.querySelectorAll('#uSeg button').forEach(b=>b.onclick=()=>{uf=b.textContent;render()});
+ document.querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>{const u=USERS[+b.dataset.lk];u.st=u.st==='active'?'locked':'active';log((u.st==='locked'?'Khoá':'Mở khoá')+' tài khoản '+u.n);render()});
+ document.getElementById('addU').onclick=()=>{modal('Thêm tài khoản','Mật khẩu tạm gửi qua email, người dùng đổi ở lần đăng nhập đầu',
+  `<div class="f"><label>Họ tên <i>*</i></label><input id="uN"></div><div class="f"><label>Email <i>*</i></label><input id="uE" placeholder="ten@beyondk.vn"></div>
+   <div class="f"><label>Vai trò <i>*</i></label><select id="uR"><option>PIC phụ</option><option>PIC chính</option><option>Quản kho</option><option>KOL</option></select></div>
+   <div class="f"><label>Kho</label><select id="uK"><option value="">—</option>${khoOpts()}</select><span class="hint">Bắt buộc với PIC chính, PIC phụ.</span></div>`,()=>{
+  const n=val('uN'),em=val('uE'),r=val('uR'),k=val('uK');if(!n||!em)return 'Nhập họ tên và email.';if(!/^\S+@\S+\.\S+$/.test(em))return 'Email không hợp lệ.';
+  if((r==='PIC chính'||r==='PIC phụ')&&!k)return 'Chọn kho cho '+r+'.';
+  
+  if(r==='PIC chính'&&USERS.some(u=>u.role==='PIC chính'&&u.kho===k))return 'Kho '+k+' đã có PIC chính.';
+  USERS.push({n,em,role:r,kho:k||(r==='Quản kho'?'Tất cả':'—'),st:'active'});log('Thêm tài khoản '+n,r+(k?' · '+k:''));toast('Đã tạo tài khoản '+n);render();return true},'Tạo tài khoản')}};
+
+V.devices=()=>hdr('Máy quét','Mỗi kho 1 máy quét cầm tay. Token dùng để máy gửi EPC lên hệ thống.','<button class="btn p" id="addD">＋ Đăng ký máy</button>')+
+ `<div class="card"><table><thead><tr><th>Mã máy</th><th>Kho</th><th>Token</th><th>Lần gửi gần nhất</th><th>Trạng thái</th><th></th></tr></thead><tbody>${DEVICES.map((d,i)=>`<tr><td><b>${d.c}</b></td><td>${kname(d.kho)}</td><td class="mono" style="color:var(--mut)">••••••••${(i*7919+1234).toString(16).slice(-4)}</td><td>${d.seen}</td><td>${d.st==='active'?'<span class="tag t-ok">Đang dùng</span>':'<span class="tag t-mut">Ngừng</span>'}</td><td style="text-align:right"><button class="btn sm" data-rt="${i}">Cấp lại token</button></td></tr>`).join('')}</tbody></table></div>`;
+A.devices=()=>{document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{log('Cấp lại token máy '+DEVICES[+b.dataset.rt].c);toast('Đã cấp token mới cho '+DEVICES[+b.dataset.rt].c)});
+ document.getElementById('addD').onclick=()=>modal('Đăng ký máy quét','',`<div class="f"><label>Mã máy <i>*</i></label><input id="dC" placeholder="vd HH-SUNNY"></div><div class="f"><label>Kho <i>*</i></label><select id="dK">${khoOpts()}</select></div>`,()=>{if(!val('dC'))return 'Nhập mã máy.';DEVICES.push({c:val('dC'),kho:val('dK'),st:'active',seen:'—'});log('Đăng ký máy '+val('dC'));render();return true})};
+
+V.cats=()=>hdr('Danh mục','Dùng chung cho sản phẩm và phiếu xuất.')+`<div class="grid g3">${[['nganh','Ngành hàng'],['donvi','Đơn vị tính'],['mucdich','Mục đích xuất kho'],['tinhtrang','Tình trạng khi nhận'],['sudung','Tình trạng khi trả về'],['lydo','Lý do rời kho']].map(([k,t])=>`<div class="card"><div class="hd"><h3>${t}</h3><button class="btn sm" data-ac="${k}">＋ Thêm</button></div><div class="pad">${CATS[k].map(x=>`<span class="ph" style="font-size:12px;padding:5px 11px">${e(x)}</span>`).join('')}</div></div>`).join('')}</div>`;
+A.cats=()=>document.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>modal('Thêm vào danh mục','',`<div class="f full"><label>Tên <i>*</i></label><input id="cN"></div>`,()=>{if(!val('cN'))return 'Nhập tên.';CATS[b.dataset.ac].push(val('cN'));log('Thêm danh mục',val('cN'));render();return true}));
+
+let sq='',sk='ALL',sp='';
+V.shops=()=>{const L0=SHOPS.filter(s=>(sk==='ALL'||s.kho===sk)&&(!sp||(sp==='__none'?!s.pics.length:s.pics.includes(sp)))&&(!sq||(s.id+' '+s.name+' '+s.pics.join(' ')).toLowerCase().includes(sq)));const R=paged('shops',L0),L=R.rows;
+ return hdr('Shop & PIC','Phân quyền theo Shop ID: mỗi shop thuộc một kho, có PIC chính (của kho) và PIC phụ phụ trách.','<button class="btn" data-go3="imports">⇪ Upload CSV</button><button class="btn p" id="addS">＋ Tạo shop thủ công</button>')+
+ `<div class="card"><div class="filters"><label class="search">⌕<input id="sq" placeholder="Tìm shop ID, tên shop…" value="${e(sq)}"></label><select id="sPic" style="height:36px;border:1px solid #E5E7EB;border-radius:11px;padding:0 10px;font:13px 'Roboto'"><option value="">Mọi PIC phụ</option>${[...new Set(SHOPS.filter(s=>sk==='ALL'||s.kho===sk).flatMap(s=>s.pics))].map(p=>`<option ${sp===p?'selected':''}>${e(p)}</option>`).join('')}<option value="__none" ${sp==='__none'?'selected':''}>Chưa có PIC phụ</option></select><select id="sSeg" style="height:36px;border:1px solid #E5E7EB;border-radius:11px;padding:0 36px 0 14px;font:13px 'Roboto'"><option value="ALL">Tất cả kho</option>${khoOpts(sk)}</select></div>
+ <table><thead><tr><th>Shop ID</th><th>Tên shop</th><th>Ngành</th><th>Kho</th><th>PIC chính</th><th>PIC phụ</th><th>Sản phẩm</th><th></th></tr></thead><tbody>
+ ${L.map(s=>`<tr><td class="mono"><b>${s.id}</b></td><td>${e(s.name)}</td><td>${e(s.ind)}</td><td>${kname(s.kho)}</td><td>${e(KHO.find(k=>k.code===s.kho)?.leader||'—')}</td><td>${s.pics.map(p=>`<span class="ph">${e(p)}</span>`).join('')||'<span class="tag t-warn">Chưa có</span>'}</td><td>${PRODUCTS.filter(p=>p.shop===s.id).length}</td><td style="text-align:right"><button class="btn sm" data-sp="${s.id}">Gắn PIC</button></td></tr>`).join('')||'<tr><td colspan="8" style="color:var(--mut);text-align:center;padding:24px">Không có shop phù hợp</td></tr>'}</tbody></table>${pagerHtml('shops',R)}
+ <div class="note">Import lại file shop + PIC: PIC thay đổi được cập nhật tự động. Sửa tay ở đây cũng được, mọi thay đổi ghi nhật ký.</div></div>`};
+A.shops=()=>{bindPager();document.getElementById('sPic').onchange=ev=>{sp=ev.target.value;PG.shops.p=1;render()};const q=document.getElementById('sq');q.oninput=()=>{sq=q.value.toLowerCase();PG.shops.p=1;const p=q.selectionStart;render();const n=document.getElementById('sq');n.focus();n.setSelectionRange(p,p)};
+ document.getElementById('sSeg').onchange=ev=>{sk=ev.target.value;PG.shops.p=1;render()};
+ document.querySelector('[data-go3]').onclick=()=>{cur='imports';location.hash=cur;render()};
+ document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>picModal(SHOPS.find(x=>x.id===b.dataset.sp)));
+ document.getElementById('addS').onclick=()=>modal('Tạo shop thủ công','',`<div class="f"><label>Shop ID <i>*</i></label><input id="nS" placeholder="vd 462006215"></div><div class="f"><label>Tên shop <i>*</i></label><input id="nN"></div>
+  <div class="f"><label>Kho <i>*</i></label><select id="nK">${khoOpts()}</select></div><div class="f"><label>Ngành</label><select id="nI">${CATS.nganh.map(x=>`<option>${x}</option>`).join('')}</select></div>`,()=>{
+  const id=val('nS');if(!id||!val('nN'))return 'Nhập Shop ID và tên shop.';if(!/^\d+$/.test(id))return 'Shop ID chỉ gồm số.';if(SHOPS.some(s=>s.id===id))return 'Shop ID đã tồn tại.';
+  SHOPS.unshift({id,name:val('nN'),kho:val('nK'),ind:val('nI'),pics:[]});log('Tạo shop thủ công '+id,val('nN')+' · '+val('nK'));toast('Đã tạo shop');render();return true},'Tạo shop')};
+
+let pq='',pr='ALL';
+V.products=()=>{const L0=PRODUCTS.filter(p=>(pr==='ALL'||(pr==='RET'?p.ret:!p.ret))&&(!pq||(p.name+' '+p.item+' '+p.shop+' '+p.brand).toLowerCase().includes(pq)));const R=paged('products',L0),L=R.rows;
+ return hdr('Sản phẩm / deal list','Sản phẩm gắn với shop. Đánh dấu sản phẩm nào cần trả lại Brand để quyết định cách xử lý khi cận date / quá hạn.','<button class="btn" data-go4="imports">⇪ Upload deal list</button><button class="btn p" id="addP">＋ Tạo sản phẩm thủ công</button>')+
+ `<div class="card"><div class="filters"><label class="search">⌕<input id="pq" placeholder="Tìm tên, Item ID, Shop ID, Brand…" value="${e(pq)}"></label><div class="seg" id="pSeg">${[['ALL','Tất cả'],['RET','Cần trả Brand'],['NO','Không cần trả']].map(([k,t])=>`<button data-k="${k}" class="${pr===k?'on':''}">${t}</button>`).join('')}</div></div>
+ <table><thead><tr><th>Sản phẩm</th><th>Shop ID</th><th>Item ID</th><th>Brand</th><th>Kho</th><th>Giá deal</th><th>Nguồn</th><th>Cần trả Brand</th></tr></thead><tbody>
+ ${L.map(p=>`<tr><td><div class="pnm" title="${e(p.name)}">${e(p.name)}</div></td><td class="mono">${p.shop}</td><td class="mono">${p.item||'—'}</td><td>${e(p.brand)}</td><td>${kname(p.kho)}</td><td class="mono">${vnd(p.deal)}</td><td>${p.src==='deal_list'?'<span class="tag t-mut">Deal list</span>':'<span class="tag t-y">Tạo tay</span>'}</td><td><button class="sw ${p.ret?'on':''}" data-rt="${p.id}" title="Bật / tắt"></button></td></tr>`).join('')}</tbody></table>${pagerHtml('products',R)}
+ <div class="note"> Sản phẩm không có trong deal list khi nhận hàng sẽ được PIC nhập tay vào mục Tồn kho lưu trữ trên SampleFlow (không dán tem).</div></div>`};
+A.products=()=>{bindPager();const q=document.getElementById('pq');q.oninput=()=>{pq=q.value.toLowerCase();PG.products.p=1;const p=q.selectionStart;render();const n=document.getElementById('pq');n.focus();n.setSelectionRange(p,p)};
+ document.querySelectorAll('#pSeg button').forEach(b=>b.onclick=()=>{pr=b.dataset.k;PG.products.p=1;render()});
+ document.querySelector('[data-go4]').onclick=()=>{cur='imports';location.hash=cur;render()};
+ document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{const p=PRODUCTS[+b.dataset.rt];p.ret=!p.ret;log('Đổi "Cần trả Brand" sản phẩm '+(p.item||p.name.slice(0,20)),`<span class="diff"><s>${!p.ret?'Có':'Không'}</s> → <b>${p.ret?'Có':'Không'}</b></span>`);render()});
+ document.getElementById('addP').onclick=()=>modal('Tạo sản phẩm thủ công','Gắn với một shop đã có',`<div class="f"><label>Shop <i>*</i></label><select id="aS">${SHOPS.map(s=>`<option value="${s.id}">${s.id} · ${e(s.name)}</option>`).join('')}</select></div><div class="f"><label>Item ID</label><input id="aI"></div>
+  <div class="f full"><label>Tên sản phẩm <i>*</i></label><input id="aN"></div><div class="f"><label>Brand</label><input id="aB"></div><div class="f"><label>Đơn vị</label><select id="aU">${CATS.donvi.map(x=>`<option>${x}</option>`).join('')}</select></div>
+  <div class="f"><label>Giá gốc</label><div class="unit"><input id="aG" inputmode="numeric"><span>₫</span></div></div><div class="f"><label>Giá deal</label><div class="unit"><input id="aD" inputmode="numeric"><span>₫</span></div></div>
+  <div class="f full"><label style="display:flex;align-items:center;gap:10px">Cần trả lại Brand <button type="button" class="sw on" id="aR" onclick="this.classList.toggle('on')"></button></label></div>`,()=>{
+  if(!val('aN'))return 'Nhập tên sản phẩm.';const s=SHOPS.find(x=>x.id===val('aS'));if(val('aI')&&PRODUCTS.some(p=>p.shop===s.id&&p.item===val('aI')))return 'Sản phẩm (shop_id + item_id) đã tồn tại.';
+  PRODUCTS.unshift({id:PRODUCTS.length,shop:s.id,item:val('aI'),name:val('aN'),brand:val('aB')||'—',kho:s.kho,price:val('aG').replace(/\D/g,''),deal:val('aD').replace(/\D/g,''),src:'manual',ret:document.getElementById('aR').classList.contains('on')});
+  PRODUCTS.forEach((p,i)=>p.id=i);log('Tạo sản phẩm thủ công',e(val('aN')).slice(0,60)+' · shop '+s.id);toast('Đã tạo sản phẩm');render();return true},'Tạo sản phẩm')};
+
+let lastRes=null;
+V.imports=()=>hdr('Import file','Upload file shop + PIC + thông tin sản phẩm (deal list). Import nhiều file, nhiều lần: dòng trùng (shop_id + item_id) mà khác dữ liệu sẽ được ghi đè bằng file mới; mọi file gốc đều được lưu.','<a class="btn" href="#imports" id="tpl">⤓ Tải file mẫu</a>')+
+ `<div class="grid g2"><div class="card"><div class="hd"><h3>Upload file</h3><small>.csv, .xlsx</small></div><div class="pad">
+   <div class="drop" id="drop"><b>Kéo thả file vào đây hoặc bấm để chọn</b>Một file gồm shop + PIC + deal list (.xlsx hoặc .csv). Cột bắt buộc: Shop ID, Tên shop, Kho, PIC phụ, Item ID, Tên sản phẩm, Thương hiệu. Tuỳ chọn: phân loại, giá gốc, giá deal, đơn vị, danh mục, cần trả brand.</div>
+   <input type="file" id="fileIn" accept=".csv,.xlsx" hidden>
+   <div id="res">${lastRes?resHtml(lastRes):''}</div></div></div>
+  <div class="card"><div class="hd"><h3>Quy tắc xử lý</h3></div><div class="pad" style="display:grid;gap:10px;font-size:12.5px">
+   ${[['t-ok','Tạo mới','Shop / sản phẩm chưa có trong hệ thống.'],['t-y','Ghi đè','Cùng shop_id + item_id nhưng khác dữ liệu (tên, giá, PIC…): lấy theo file mới, lưu giá trị cũ vào nhật ký.'],['t-mut','Không đổi','Trùng hoàn toàn với dữ liệu hiện có.'],['t-err','Lỗi','Thiếu shop_id / item_id, sai định dạng, kho không tồn tại. Sửa file rồi tải lại.']].map(r=>`<div style="display:flex;gap:10px;align-items:flex-start"><span class="tag ${r[0]}" style="flex:none;min-width:82px;justify-content:center">${r[1]}</span><span>${r[2]}</span></div>`).join('')}
+  </div></div></div>
+ <div class="card" style="margin-top:16px"><div class="hd"><h3>Lịch sử import</h3><small>Mọi file gốc đều được lưu</small></div>
+ <table><thead><tr><th>File</th><th>Người tải</th><th>Thời gian</th><th>Tạo mới</th><th>Ghi đè</th><th>Không đổi</th><th>Lỗi</th><th></th></tr></thead><tbody>
+ ${IMPORTS.map(b=>`<tr><td><b>${e(b.f)}</b></td><td>${e(b.by)}</td><td>${b.at}</td><td><span class="tag t-ok">${b.c}</span></td><td><span class="tag t-y">${b.o}</span></td><td><span class="tag t-mut">${b.u}</span></td><td>${b.er?`<span class="tag t-err">${b.er}</span>`:'<span class="tag t-mut">0</span>'}</td><td style="text-align:right"><button class="btn sm" data-dl>⤓ File gốc</button></td></tr>`).join('')}</tbody></table></div>`;
+function resHtml(r){return `<div class="res"><div><b style="color:#0F7A47">${r.c}</b><span>Tạo mới</span></div><div><b style="color:#8A6A00">${r.o}</b><span>Ghi đè</span></div><div><b>${r.u}</b><span>Không đổi</span></div><div><b style="color:#C0392B">${r.er}</b><span>Lỗi</span></div></div>
+ ${r.er?`<div style="margin-top:12px;font-size:12.5px;background:#FDECEC;color:#B42318;border-radius:10px;padding:10px 12px">Dòng 14: thiếu item_id · Sửa file rồi tải lại, các dòng hợp lệ đã được lưu.</div>`:''}
+ <div style="margin-top:12px;font-size:12.5px;color:var(--mut)">Ví dụ ghi đè: <span class="diff">462006215 / 45662488099 · Giá deal <s>274.890</s> → <b>259.000</b></span></div>`}
+A.imports=()=>{const fi=document.getElementById('fileIn');document.getElementById('drop').onclick=()=>fi.click();
+ const run=name=>{lastRes={c:2,o:3,u:19,er:1};IMPORTS.unshift({f:name,by:'Minh',at:now(),...lastRes});log('Import file '+name,`${lastRes.c} tạo mới · ${lastRes.o} ghi đè · ${lastRes.er} lỗi`);toast('Đã import '+name);render()};
+ fi.onchange=()=>{if(fi.files[0])run(fi.files[0].name)};
+ const dr=document.getElementById('drop');dr.ondragover=ev=>ev.preventDefault();dr.ondrop=ev=>{ev.preventDefault();if(ev.dataTransfer.files[0])run(ev.dataTransfer.files[0].name)};
+ document.getElementById('tpl').onclick=ev=>{ev.preventDefault();toast('Mẫu file: theo Google Sheet "File import" (task QUNLKHOBK-4)')};
+ document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>toast('Tải file gốc (bản thiết kế)'))};
+
+V.warn=()=>hdr('Cấu hình cảnh báo','Ngưỡng hiển thị popup / thông báo trên SampleFlow. Job kiểm tra chạy mỗi ngày.','<button class="btn p" id="saveW">Lưu cấu hình</button>')+
+ `<div class="card">
+  <div class="set"><div><b>Hàng cận date</b><p>Cảnh báo khi hạn sử dụng còn ít hơn hoặc bằng số ngày này.</p></div><div class="unit"><input id="w1" type="number" min="1" value="${SET.near_expiry_days}"><span>ngày</span></div></div>
+  <div class="set"><div><b>Hàng cần trả lại Brand lưu kho quá hạn</b><p>Cảnh báo kèm danh sách sản phẩm → Quản kho báo PIC chính → PIC chính liên hệ Brand.</p></div><div class="unit"><input id="w2" type="number" min="1" value="${SET.storage_months_return_brand}"><span>tháng</span></div></div>
+  <div class="set"><div><b>Hàng không cần trả Brand lưu kho quá hạn</b><p>PIC chính tự quyết thanh lý, không cần liên hệ Brand.</p></div><div class="unit"><input id="w3" type="number" min="1" value="${SET.storage_months_no_return}"><span>tháng</span></div></div>
+  <div class="set"><div><b>Hiện popup khi đăng nhập</b><p>Quản kho và PIC chính thấy popup danh sách hàng cần xử lý.</p></div><div><button class="sw ${SET.popup?'on':''}" id="w4"></button></div></div>
+  
+ </div>
+ <div class="card" style="margin-top:16px"><div class="hd"><h3>Xem trước: hàng sẽ bị cảnh báo theo cấu hình</h3><small>Ước tính trên dữ liệu hiện tại</small></div><div class="pad grid g3">
+  <div class="kpi" style="background:#FDECEC;border-radius:14px"><span>Cận date</span><b id="pv1">—</b></div><div class="kpi" style="background:#FEF1D6;border-radius:14px"><span>Cần trả Brand, quá hạn</span><b>2</b></div><div class="kpi" style="background:#F1EFEA;border-radius:14px"><span>Không cần trả, quá hạn</span><b>1</b></div></div></div>`;
+A.warn=()=>{const pv=()=>{const n=+document.getElementById('w1').value||0;const today=new Date(2026,10,26);document.getElementById('pv1').textContent=D.filter(r=>{if(!r[19])return false;const[d,m,y]=r[19].split('/').map(Number);const days=(new Date(y,m-1,d)-today)/864e5;return days>=0&&days<=n}).length};
+ pv();document.getElementById('w1').oninput=pv;document.getElementById('w4').onclick=ev=>ev.target.classList.toggle('on');
+ document.getElementById('saveW').onclick=()=>{const nv={near_expiry_days:+val('w1'),storage_months_return_brand:+val('w2'),storage_months_no_return:+val('w3')};
+  if(Object.values(nv).some(v=>!(v>0))){toast('Giá trị phải lớn hơn 0');return}
+  const ch=Object.keys(nv).filter(k=>SET[k]!==nv[k]).map(k=>`<span class="diff">${k}: <s>${SET[k]}</s> → <b>${nv[k]}</b></span>`);Object.assign(SET,nv);SET.popup=document.getElementById('w4').classList.contains('on');
+  log('Sửa cấu hình cảnh báo',ch.join(' · ')||'Không đổi');toast('Đã lưu cấu hình');render()}};
+
+V.loan=()=>hdr('Giới hạn KOL mượn','Áp dụng cho yêu cầu mượn KOL tạo trên link riêng. Yêu cầu tự gửi PIC chính của shop để duyệt.','<button class="btn p" id="saveL">Lưu cấu hình</button>')+
+ `<div class="card">
+  <div class="set"><div><b>Số lượng tối đa mỗi lần mượn</b><p>Vượt số này thì KOL không gửi được yêu cầu.</p></div><div class="unit"><input id="l1" type="number" min="1" value="${SET.loan_max_qty}"><span>sản phẩm</span></div></div>
+  <div class="set"><div><b>Thời gian mượn tối đa</b><p>Quá hạn thì cảnh báo Quản kho / PIC đòi lại.</p></div><div class="unit"><input id="l2" type="number" min="1" value="${SET.loan_max_days}"><span>ngày</span></div></div>
+ </div>
+ <div class="card" style="margin-top:16px"><div class="hd"><h3>Quy tắc cố định</h3></div><div class="pad" style="display:grid;gap:8px;font-size:12.5px">
+  <div>• Chỉ KOL nội bộ (tài khoản vai trò KOL) được tạo yêu cầu.</div><div>• Chỉ mượn được sản phẩm đang có trong kho; số lượng muốn mượn vượt tồn kho thì hiện cảnh báo.</div>
+  <div>• Yêu cầu gửi tới PIC chính của shop chứa sản phẩm; PIC phụ / Quản kho soạn và giao.</div><div>• Ship ra ngoài thì bắt buộc nhập mã vận đơn chuyển.</div></div>
+  <div class="note">Link mượn cho KOL: <b>kol.sampleflow.vn</b> · <a href="#loan" id="cp" style="color:#8A6A00">Sao chép link</a></div></div>`;
+A.loan=()=>{document.getElementById('cp').onclick=ev=>{ev.preventDefault();toast('Đã sao chép link mượn')};
+ document.getElementById('saveL').onclick=()=>{const q=+val('l1'),d=+val('l2');if(!(q>0&&d>0)){toast('Giá trị phải lớn hơn 0');return}
+  const ch=[];if(q!==SET.loan_max_qty)ch.push(`<span class="diff">loan_max_qty: <s>${SET.loan_max_qty}</s> → <b>${q}</b></span>`);if(d!==SET.loan_max_days)ch.push(`<span class="diff">loan_max_days: <s>${SET.loan_max_days}</s> → <b>${d}</b></span>`);
+  SET.loan_max_qty=q;SET.loan_max_days=d;log('Sửa giới hạn KOL mượn',ch.join(' · ')||'Không đổi');toast('Đã lưu');render()}};
+
+function picModal(s){const cands=USERS.filter(u=>u.role==='PIC phụ'&&u.kho===s.kho);
+  modal('Gắn PIC cho shop '+s.id,e(s.name)+' · kho '+s.kho,`<div class="f full"><label>Kho</label><select id="pK">${khoOpts(s.kho)}</select><span class="hint">Đổi kho sẽ đổi PIC chính theo kho mới.</span></div>
+   <div class="f full"><label>PIC phụ phụ trách</label><div class="chk">${cands.map(u=>`<label><input type="checkbox" value="${e(u.n)}" ${s.pics.includes(u.n)?'checked':''}>${e(u.n)}</label>`).join('')||'<span class="hint">Kho chưa có PIC phụ.</span>'}</div></div>`,()=>{
+   const old=s.pics.join(', ')||'—',oldK=s.kho;s.kho=val('pK');s.pics=[...document.querySelectorAll('.chk input:checked')].map(i=>i.value);
+   log('Gắn PIC shop '+s.id,`<span class="diff">PIC phụ: <s>${e(old)}</s> → <b>${e(s.pics.join(', ')||'—')}</b>${oldK!==s.kho?` · Kho: <s>${oldK}</s> → <b>${s.kho}</b>`:''}</span>`);toast('Đã cập nhật PIC');render();return true})}
+let selKho='LUCKY',kq='',kp='';
+V.khodetail=()=>{const k=KHO.find(x=>x.code===selKho)||KHO[0];const pics=USERS.filter(u=>u.role==='PIC phụ'&&u.kho===k.code);const sh=SHOPS.filter(s=>s.kho===k.code);const dv=DEVICES.filter(d=>d.kho===k.code);
+ const L0=sh.filter(s=>(!kp||(kp==='__none'?!s.pics.length:s.pics.includes(kp)))&&(!kq||(s.id+' '+s.name+' '+s.pics.join(' ')).toLowerCase().includes(kq)));const R=paged('kho',L0);
+ const box=(l,v)=>`<div class="card" style="padding:14px 16px;box-shadow:none;background:#FAF9F6"><span style="color:var(--mut);font-size:12px">${l}</span><b style="display:block;font-size:20px;margin-top:4px">${v}</b></div>`;
+ return `<div style="margin-bottom:10px"><a href="#kho" id="back" style="color:var(--mut);text-decoration:none;font-size:13px">‹ Kho & studio</a></div>`+
+ hdr(`<span class="kdot" style="--k:${KC[k.code]||'#999'}"></span> ${e(k.name)}`,`${e(k.toa)} · ${e(k.tang)} · mã ${e(k.code)}`,'<button class="btn" id="kEdit">Sửa kho</button>')+
+ `<div class="card pad"><div class="grid g3">${box('PIC chính',e(k.leader))}${box('PIC phụ',pics.length)}${box('Shop',sh.length)}</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
+   <div><b>PIC phụ</b><div style="margin-top:8px">${pics.map(u=>`<span class="ph" style="font-size:12.5px;padding:5px 12px">${e(u.n)} · ${sh.filter(s=>s.pics.includes(u.n)).length} shop</span>`).join('')||'<span style="color:var(--mut)">Chưa có</span>'}</div></div>
+   <div><b>Máy quét</b><div style="margin-top:8px">${dv.map(d=>`<span class="ph" style="font-size:12.5px;padding:5px 12px">${e(d.c)}</span>`).join('')||'<span style="color:var(--mut)">Chưa có</span>'}</div></div>
+  </div></div>
+ <div class="card" style="margin-top:16px"><div class="hd"><h3>Danh sách shop (${sh.length})</h3><small>Shop thuộc kho và PIC phụ phụ trách</small></div>
+  <div class="filters"><label class="search">⌕<input id="kq" placeholder="Tìm shop ID, tên shop, PIC phụ…" value="${e(kq)}"></label>
+   <select id="kp" style="height:36px;border:1px solid #E5E7EB;border-radius:11px;padding:0 10px;font:13px 'Roboto'"><option value="">Mọi PIC phụ</option>${pics.map(u=>`<option ${kp===u.n?'selected':''}>${e(u.n)}</option>`).join('')}<option value="__none" ${kp==='__none'?'selected':''}>Chưa có PIC phụ</option></select></div>
+  <table><thead><tr><th>Shop ID</th><th>Tên shop</th><th>Ngành</th><th>PIC phụ</th><th>Sản phẩm</th><th></th></tr></thead><tbody>
+  ${R.rows.map(s=>`<tr><td class="mono"><b>${s.id}</b></td><td>${e(s.name)}</td><td>${e(s.ind)}</td><td>${s.pics.map(p=>`<span class="ph">${e(p)}</span>`).join('')||'<span class="tag t-warn">Chưa có</span>'}</td><td>${PRODUCTS.filter(p=>p.shop===s.id).length}</td><td style="text-align:right"><button class="btn sm" data-kpic="${s.id}">Gắn PIC</button></td></tr>`).join('')||'<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:24px">Không có shop phù hợp</td></tr>'}
+  </tbody></table>${pagerHtml('kho',R)}</div>`};
+A.khodetail=()=>{bindPager();document.getElementById('back').onclick=ev=>{ev.preventDefault();cur='kho';location.hash=cur;render()};
+ const q=document.getElementById('kq');q.oninput=()=>{kq=q.value.toLowerCase();PG.kho.p=1;const p=q.selectionStart;render();const n=document.getElementById('kq');n.focus();n.setSelectionRange(p,p)};
+ document.getElementById('kp').onchange=ev=>{kp=ev.target.value;PG.kho.p=1;render()};
+ document.getElementById('kEdit').onclick=()=>{cur='kho';render();document.querySelectorAll('[data-ek]')[KHO.findIndex(x=>x.code===selKho)].click()};
+ document.querySelectorAll('[data-kpic]').forEach(b=>b.onclick=()=>picModal(SHOPS.find(x=>x.id===b.dataset.kpic)))};
+let selU=0,uq='';
+const ROLEQ={'Super Admin':'Trang ADMIN, toàn quyền','Quản kho':'Xem cả các kho, nhập / sửa hỗ trợ','PIC chính':'Duyệt xuất kho, quản lý shop của kho','PIC phụ':'Nhận hàng, nhập liệu, sửa dữ liệu shop cùng kho','KOL':'Chỉ tạo yêu cầu mượn (link riêng)'};
+V.userdetail=()=>{const u=USERS[selU];if(!u)return V.users();
+ const box=(l,v)=>`<div><span style="display:block;color:var(--mut);font-size:12px">${l}</span><b style="font-weight:500">${v}</b></div>`;
+ const roleTag=`<span class="tag ${u.role==='Super Admin'?'t-y':u.role==='KOL'?'t-mut':'t-ok'}">${u.role}</span>`;
+ let extra='';
+ if(u.role==='PIC phụ'){const sh=SHOPS.filter(s=>s.kho===u.kho&&s.pics.includes(u.n));const L0=sh.filter(s=>!uq||(s.id+' '+s.name).toLowerCase().includes(uq));const R=paged('ushops',L0);
+  extra=`<div class="card" style="margin-top:16px"><div class="hd"><h3>Shop đang phụ trách (${sh.length})</h3><small>Shop của kho ${e(u.kho)} có ${e(u.n)} là PIC phụ</small></div>
+   <div class="filters"><label class="search">⌕<input id="uq" placeholder="Tìm shop ID, tên shop…" value="${e(uq)}"></label></div>
+   <table><thead><tr><th>Shop ID</th><th>Tên shop</th><th>Ngành</th><th>PIC phụ cùng shop</th><th>Sản phẩm</th><th></th></tr></thead><tbody>
+   ${R.rows.map(s=>`<tr><td class="mono"><b>${s.id}</b></td><td>${e(s.name)}</td><td>${e(s.ind)}</td><td>${s.pics.filter(p=>p!==u.n).map(p=>`<span class="ph">${e(p)}</span>`).join('')||'—'}</td><td>${PRODUCTS.filter(p=>p.shop===s.id).length}</td><td style="text-align:right"><button class="btn sm" data-upic="${s.id}">Gắn PIC</button></td></tr>`).join('')||'<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:24px">Chưa phụ trách shop nào</td></tr>'}
+   </tbody></table>${pagerHtml('ushops',R)}</div>`}
+ else if(u.role==='PIC chính'){const k=KHO.find(x=>x.code===u.kho);const pics=USERS.filter(x=>x.role==='PIC phụ'&&x.kho===u.kho);
+  extra=`<div class="card" style="margin-top:16px"><div class="hd"><h3>Kho phụ trách</h3>${k?`<button class="btn sm" id="goKho">Xem kho ›</button>`:''}</div><div class="pad">
+   ${k?`<div class="grid g4">${box('Kho',kname(k.code))}${box('Vị trí',e(k.toa)+' · '+e(k.tang))}${box('Shop',SHOPS.filter(s=>s.kho===k.code).length)}${box('PIC phụ',pics.length)}</div>
+   <div style="margin-top:14px"><span style="color:var(--mut);font-size:12px">PIC phụ dưới quyền</span><div style="margin-top:6px">${pics.map(x=>`<span class="ph" style="font-size:12.5px;padding:5px 12px">${e(x.n)}</span>`).join('')||'—'}</div></div>`:'<span style="color:var(--mut)">Chưa gắn kho</span>'}</div></div>`}
+ else if(u.role==='KOL'){const L=LOANS.filter(x=>x.kol===u.n);const st={on_loan:['t-y','Đang mượn'],returned:['t-ok','Đã trả'],overdue:['t-err','Quá hạn']};
+  extra=`<div class="card" style="margin-top:16px"><div class="hd"><h3>Yêu cầu mượn gần đây (${L.length})</h3><small>Giới hạn: tối đa ${SET.loan_max_qty} sản phẩm, ${SET.loan_max_days} ngày</small></div>
+   <table><thead><tr><th>Sản phẩm</th><th>Shop</th><th>SL</th><th>Ngày mượn</th><th>Hạn trả</th><th>Trạng thái</th></tr></thead><tbody>
+   ${L.map(x=>`<tr><td><div class="pnm">${e(x.sp)}</div></td><td class="mono">${x.shop}</td><td>${x.qty}</td><td>${x.at}</td><td>${x.due}</td><td><span class="tag ${st[x.st][0]}">${st[x.st][1]}</span></td></tr>`).join('')||'<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:24px">Chưa có yêu cầu mượn</td></tr>'}</tbody></table></div>`}
+ else extra=`<div class="card" style="margin-top:16px"><div class="pad" style="color:var(--mut)">${u.role==='Super Admin'?'Toàn quyền trên trang ADMIN và xem được tất cả các kho.':'Xem được tất cả các kho; được nhập, sửa dữ liệu để hỗ trợ PIC.'}</div></div>`;
+ const hist=LOGS.filter(l=>l.by===u.n||(l.what+' '+l.d).includes(u.n));
+ return `<div style="margin-bottom:10px"><a href="#users" id="ubk" style="color:var(--mut);text-decoration:none;font-size:13px">‹ Tài khoản</a></div>`+
+ hdr(`${e(u.n)} ${roleTag}`,e(u.em||'Chưa có email'),
+   (u.role!=='Super Admin'?`<button class="btn" id="uEd">Sửa thông tin</button><button class="btn" id="uPw">Gửi lại mật khẩu</button><button class="btn ${u.st==='active'?'del':'d'}" id="uLk">${u.st==='active'?'Khoá tài khoản':'Mở khoá'}</button>`:'<button class="btn" id="uPw">Gửi lại mật khẩu</button>'))+
+ `<div class="card pad"><div class="grid g3" style="row-gap:16px">${box('Email',e(u.em||'—'))}${box('Vai trò',u.role)}${box('Kho',KC[u.kho]?kname(u.kho):e(u.kho))}
+   ${box('Trạng thái',u.st==='active'?'<span class="tag t-ok">Hoạt động</span>':'<span class="tag t-err">Đã khoá</span>')}${box('Lần đăng nhập gần nhất',u.last||'—')}${box('Ngày tạo',u.created||'—')}</div>
+   <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:var(--mut);font-size:12.5px">Quyền chính: <b style="color:var(--ink);font-weight:500">${ROLEQ[u.role]}</b></div></div>`+
+ extra+
+ `<div class="card" style="margin-top:16px"><div class="hd"><h3>Lịch sử thao tác</h3><small>Thao tác của hoặc liên quan tới ${e(u.n)}</small></div>
+  <table><tbody>${hist.map(l=>`<tr><td style="width:150px;color:var(--mut);white-space:nowrap">${l.at}</td><td style="width:90px">${e(l.by)}</td><td>${e(l.what)}<div style="color:var(--mut);font-size:12px">${l.d}</div></td></tr>`).join('')||'<tr><td style="text-align:center;color:var(--mut);padding:24px">Chưa có thao tác</td></tr>'}</tbody></table></div>`};
+A.userdetail=()=>{const u=USERS[selU];if(!u)return;bindPager();
+ document.getElementById('ubk').onclick=ev=>{ev.preventDefault();cur='users';location.hash=cur;render()};
+ document.getElementById('uPw').onclick=()=>{log('Gửi lại mật khẩu cho '+u.n,e(u.em||''));toast('Đã gửi link đặt lại mật khẩu tới '+(u.em||u.n));render()};
+ const lk=document.getElementById('uLk');if(lk)lk.onclick=()=>{u.st=u.st==='active'?'locked':'active';log((u.st==='locked'?'Khoá':'Mở khoá')+' tài khoản '+u.n);toast(u.st==='locked'?'Đã khoá tài khoản':'Đã mở khoá');render()};
+ const q=document.getElementById('uq');if(q)q.oninput=()=>{uq=q.value.toLowerCase();PG.ushops.p=1;const p=q.selectionStart;render();const n=document.getElementById('uq');n.focus();n.setSelectionRange(p,p)};
+ const gk=document.getElementById('goKho');if(gk)gk.onclick=()=>{selKho=u.kho;kq='';kp='';PG.kho.p=1;cur='khodetail';location.hash=cur;render()};
+ document.querySelectorAll('[data-upic]').forEach(b=>b.onclick=()=>picModal(SHOPS.find(x=>x.id===b.dataset.upic)));
+ const ed=document.getElementById('uEd');if(ed)ed.onclick=()=>modal('Sửa tài khoản '+u.n,'Thay đổi được lưu vào nhật ký',
+  `<div class="f"><label>Họ tên <i>*</i></label><input id="eN" value="${e(u.n)}"></div><div class="f"><label>Email <i>*</i></label><input id="eE" value="${e(u.em)}"></div>
+   <div class="f"><label>Vai trò <i>*</i></label><select id="eR">${['Quản kho','PIC chính','PIC phụ','KOL'].map(r=>`<option ${r===u.role?'selected':''}>${r}</option>`).join('')}</select></div>
+   <div class="f"><label>Kho</label><select id="eK"><option value="">—</option>${khoOpts(u.kho)}</select></div>
+   ${u.role==='PIC phụ'?`<div class="full hint" style="font-size:11.5px;color:#B45309">Đổi kho: ${e(u.n)} sẽ không còn phụ trách các shop của kho ${e(u.kho)}.</div>`:''}`,()=>{
+  const n=val('eN'),em=val('eE'),r=val('eR'),k=val('eK');if(!n||!em)return 'Nhập họ tên và email.';if(!/^\S+@\S+\.\S+$/.test(em))return 'Email không hợp lệ.';
+  if((r==='PIC chính'||r==='PIC phụ')&&!k)return 'Chọn kho cho '+r+'.';if(r==='PIC chính'&&USERS.some(x=>x!==u&&x.role==='PIC chính'&&x.kho===k))return 'Kho '+k+' đã có PIC chính.';
+  const old={n:u.n,em:u.em,role:u.role,kho:u.kho};
+  if(old.role==='PIC phụ'&&(old.kho!==k||r!=='PIC phụ'))SHOPS.filter(s=>s.kho===old.kho).forEach(s=>s.pics=s.pics.filter(p=>p!==old.n));
+  else if(old.n!==n)SHOPS.forEach(s=>s.pics=s.pics.map(p=>p===old.n&&s.kho===old.kho?n:p));
+  if(r==='PIC chính'){const kk=KHO.find(x=>x.code===k);if(kk)kk.leader=n}
+  Object.assign(u,{n,em,role:r,kho:k||(r==='Quản kho'?'Tất cả':'—')});
+  const lb={n:'Tên',em:'Email',role:'Vai trò',kho:'Kho'};const ch=Object.keys(old).filter(f=>old[f]!==u[f]).map(f=>`<span class="diff">${lb[f]}: <s>${e(old[f])}</s> → <b>${e(u[f])}</b></span>`);
+  log('Sửa tài khoản '+old.n,ch.join(' · ')||'Không đổi');toast('Đã lưu');render();return true})};
+
+// ================= cấu trúc 11 tab =================
+function sect(h){return h.replace(/<div class="top"><div><h1>([\s\S]*?)<\/h1><p>([\s\S]*?)<\/p><\/div><div class="acts">([\s\S]*?)<\/div><\/div>/,'<div class="sec"><div><h2>$1</h2><p>$2</p></div><div class="acts">$3</div></div>')}
+const retitle=(h,t,sub)=>h.replace(/<h1>[\s\S]*?<\/h1><p>[\s\S]*?<\/p>/,`<h1>${t}</h1><p>${sub}</p>`);
+const lead=(h)=>`<div class="lead"><span style="font-size:15px">ⓘ</span><div>${h}</div></div>`;
+const _V={kho:V.kho,devices:V.devices,users:V.users,cats:V.cats,warn:V.warn,loan:V.loan,imports:V.imports,products:V.products,shops:V.shops,logs:null},_A={kho:A.kho,devices:A.devices,users:A.users,cats:A.cats,warn:A.warn,loan:A.loan,imports:A.imports};
+
+// 1. Kho & studio = kho + studio + máy quét
+V.kho=()=>retitle(_V.kho(),'1. Kho & studio','Kho nằm ở tầng nào, ai là PIC chính và PIC phụ của từng kho; 3 phòng live; máy quét của từng kho.')+sect(_V.devices());
+A.kho=()=>{_A.kho();_A.devices()};
+
+// 2. Tài khoản = tài khoản + bảng quyền
+const PERM=[['Vào trang ADMIN: cấu hình, nhập file, tài khoản','✓','—','—','—','—'],['Phạm vi xem dữ liệu','Cả 3 kho','Cả 3 kho','Kho mình','Kho mình','—'],['Nhận hàng, dán tem RFID, nhập thông tin','—','✓','✓','✓','—'],['Sửa sản phẩm, món hàng (ghi lịch sử cũ → mới)','✓','✓','✓','✓','—'],['Duyệt xuất kho và duyệt yêu cầu mượn','—','—','✓','—','—'],['Soạn hàng, quét xuất live / event, nhận lại','—','✓','✓','✓','—'],['Nhận cảnh báo cận date, quá hạn','—','✓','✓','—','—'],['Tạo yêu cầu mượn (qua link riêng)','—','—','—','—','✓'],['Xem nhật ký thao tác','✓','✓','—','—','—']];
+V.users=()=>retitle(_V.users(),'2. Tài khoản','Tạo tài khoản, chọn vai trò và kho, khoá, đặt lại mật khẩu. Bấm vào một người để xem chi tiết.')+
+ `<div class="sec"><div><h2>Quyền theo vai trò</h2><p>Cố định theo flow đã chốt. Mỗi kho có 1 PIC chính; PIC phụ không giới hạn số lượng.</p></div></div>
+ <div class="card"><table><thead><tr><th>Việc</th><th>Super Admin</th><th>Quản kho</th><th>PIC chính</th><th>PIC phụ</th><th>KOL</th></tr></thead><tbody>
+ ${PERM.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(c=>`<td style="text-align:center;${c==='✓'?'color:#2E7D32;font-weight:700':c==='—'?'color:#C4C4C4':''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+A.users=()=>_A.users();
+
+// 3. Danh mục = danh mục + người mượn
+const BORROWERS=[{n:'KOL Vy',type:'KOL',ph:'0901 234 567',on:1,st:'active'},{n:'KOL Bảo',type:'KOL',ph:'0938 112 905',on:1,st:'locked'},{n:'Thu Trang',type:'KOC',ph:'0372 131 343',on:0,st:'active'},{n:'Bảo Ngọc',type:'Host',ph:'0987 654 321',on:0,st:'active'},{n:'Team Social',type:'Đội social',ph:'0909 000 111',on:0,st:'active'}];
+V.cats=()=>retitle(_V.cats(),'3. Danh mục','Các lựa chọn có sẵn để mọi người chọn thay vì gõ tay, giữ dữ liệu thống nhất.')+
+ `<div class="sec"><div><h2>Người mượn</h2><p>Host, KOC, KOL, team social được mượn hàng. Mỗi người có link mượn riêng, không cần tài khoản.</p></div><div class="acts"><button class="btn p" id="addBw">＋ Thêm người mượn</button></div></div>
+ <div class="card"><table><thead><tr><th>Tên</th><th>Loại</th><th>Số điện thoại</th><th>Đang mượn</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+ ${BORROWERS.map((b,i)=>`<tr><td><b>${e(b.n)}</b></td><td>${b.type}</td><td class="mono">${b.ph}</td><td>${b.on}</td><td>${b.st==='active'?'<span class="tag t-ok">Hoạt động</span>':'<span class="tag t-err">Đã khoá</span>'}</td><td style="text-align:right"><button class="btn sm" data-bl="${i}">Sao chép link</button> <button class="btn sm" data-bk="${i}">${b.st==='active'?'Khoá':'Mở khoá'}</button></td></tr>`).join('')}</tbody></table></div>`;
+A.cats=()=>{_A.cats();
+ document.querySelectorAll('[data-bl]').forEach(b=>b.onclick=()=>toast('Đã sao chép link mượn của '+BORROWERS[+b.dataset.bl].n));
+ document.querySelectorAll('[data-bk]').forEach(b=>b.onclick=()=>{const x=BORROWERS[+b.dataset.bk];x.st=x.st==='active'?'locked':'active';log((x.st==='locked'?'Khoá':'Mở khoá')+' người mượn '+x.n);render()});
+ document.getElementById('addBw').onclick=()=>modal('Thêm người mượn','Nhắc hạn trả gửi tới số điện thoại này',`<div class="f"><label>Tên <i>*</i></label><input id="bN"></div><div class="f"><label>Loại</label><select id="bT">${['KOL','KOC','Host','Đội social'].map(x=>`<option>${x}</option>`).join('')}</select></div><div class="f full"><label>Số điện thoại <i>*</i></label><input id="bP"></div>`,()=>{if(!val('bN')||!val('bP'))return 'Nhập tên và số điện thoại.';BORROWERS.push({n:val('bN'),type:val('bT'),ph:val('bP'),on:0,st:'active'});log('Thêm người mượn '+val('bN'));render();return true},'Thêm')};
+
+// 4. Cấu hình = cảnh báo + giới hạn mượn
+V.config=()=>hdr('4. Cấu hình','Các con số quy tắc để hệ thống tự cảnh báo và giới hạn mượn. Mỗi phần có nút Lưu riêng.')+sect(_V.warn())+sect(_V.loan());
+A.config=()=>{_A.warn();_A.loan()};
+
+// 5. Nhập file
+V.imports=()=>retitle(_V.imports(),'5. Nhập file','Chỉ Super Admin nhập. Mỗi phiên live tải 1 file shop + PIC + deal list. Trùng Shop ID + Item ID thì lấy dữ liệu file mới; mọi file gốc đều được lưu.');
+
+// 6, 7: đổi tiêu đề
+V.shops=()=>retitle(_V.shops(),'6. Shop & PIC','Mỗi shop thuộc một kho và có một hoặc nhiều PIC phụ. PIC chỉ thấy hàng của shop mình phụ trách.');
+V.products=()=>retitle(_V.products(),'7. Sản phẩm','Deal list: thông tin từng sản phẩm, đánh dấu sản phẩm nào cần trả lại brand.');
+
+// 8. Thương hiệu
+let bq='';const BRX=[];
+const BR=()=>{const m={};PRODUCTS.forEach(p=>{const k=p.brand||'—';m[k]=m[k]||{n:k,sp:0,shops:new Set(),kho:new Set()};m[k].sp++;m[k].shops.add(p.shop);m[k].kho.add(p.kho)});BRX.forEach(n=>{m[n]=m[n]||{n,sp:0,shops:new Set(),kho:new Set()}});return Object.values(m).sort((a,b)=>a.n.localeCompare(b.n))};
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+V.brands=()=>{const L=BR();const g={};L.forEach(b=>{const k=norm(b.n).slice(0,5);(g[k]=g[k]||[]).push(b.n)});const dup=Object.values(g).filter(x=>x.length>1);
+ const R=L.filter(b=>!bq||b.n.toLowerCase().includes(bq));
+ return hdr('8. Thương hiệu','Brand lấy từ cột Thương hiệu của deal list. Chỉ dùng để tìm kiếm và báo cáo quyền lợi brand; quyền xem đi theo shop.','<button class="btn p" id="addB">＋ Thêm thương hiệu</button>')+
+ (dup.length?lead(`<b>Có ${dup.length} nhóm tên có thể bị trùng.</b> Kiểm tra và gộp để báo cáo không bị tách đôi: ${dup.map(x=>`<span class="ph">${x.map(e).join(' / ')}</span><button class="btn sm" data-mg="${e(x.join('|'))}">Gộp</button>`).join(' ')}`):'')+
+ `<div class="card"><div class="filters"><label class="search">⌕<input id="bq" placeholder="Tìm thương hiệu…" value="${e(bq)}"></label><span style="color:var(--mut);font-size:12.5px">${L.length} thương hiệu</span></div>
+ <table><thead><tr><th>Thương hiệu</th><th>Sản phẩm</th><th>Shop</th><th>Kho</th><th>Lượt lên sóng tháng này</th><th></th></tr></thead><tbody>
+ ${R.map(b=>`<tr><td><b>${e(b.n)}</b></td><td>${b.sp}</td><td>${b.shops.size}</td><td>${[...b.kho].map(kname).join(' ')||'—'}</td><td>${(b.sp*3+b.n.length)%9}</td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-rb="${e(b.n)}">Đổi tên</button> <button class="btn sm" data-mb="${e(b.n)}">Gộp vào…</button></td></tr>`).join('')||'<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:24px">Không có thương hiệu phù hợp</td></tr>'}</tbody></table>
+ <div class="note">Gộp: mọi sản phẩm của brand bị gộp chuyển sang brand được giữ lại. Lượt lên sóng = số phiên live có sản phẩm deal của brand được quét lên bàn live (dữ liệu mẫu).</div></div>`};
+const moveBrand=(from,to)=>{let n=0;PRODUCTS.forEach(p=>{if(p.brand===from){p.brand=to;n++}});const k=BRX.indexOf(from);if(k>=0)BRX.splice(k,1);return n};
+A.brands=()=>{const q=document.getElementById('bq');q.oninput=()=>{bq=q.value.toLowerCase();const p=q.selectionStart;render();const n=document.getElementById('bq');n.focus();n.setSelectionRange(p,p)};
+ document.getElementById('addB').onclick=()=>modal('Thêm thương hiệu','Thường brand tự có khi nhập file; chỉ thêm tay khi cần.',`<div class="f full"><label>Tên thương hiệu <i>*</i></label><input id="bNm"></div>`,()=>{const n=val('bNm');if(!n)return 'Nhập tên.';if(BR().some(b=>norm(b.n)===norm(n)))return 'Đã có thương hiệu này.';BRX.push(n);log('Thêm thương hiệu '+n);render();return true},'Thêm');
+ document.querySelectorAll('[data-rb]').forEach(b=>b.onclick=()=>{const o=b.dataset.rb;modal('Đổi tên '+o,'Đổi ở mọi sản phẩm của brand này',`<div class="f full"><label>Tên mới <i>*</i></label><input id="bNm" value="${e(o)}"></div>`,()=>{const n=val('bNm');if(!n)return 'Nhập tên.';if(n!==o&&BR().some(x=>x.n===n))return 'Tên này đã có, hãy dùng Gộp.';const c=moveBrand(o,n);if(!c)BRX.push(n);log('Đổi tên thương hiệu',`<span class="diff"><s>${e(o)}</s> → <b>${e(n)}</b></span> · ${c} sản phẩm`);render();return true})});
+ document.querySelectorAll('[data-mb]').forEach(b=>b.onclick=()=>{const o=b.dataset.mb;modal('Gộp '+o+' vào…','Sản phẩm của '+o+' sẽ chuyển sang brand được chọn',`<div class="f full"><label>Giữ lại brand <i>*</i></label><select id="bTo">${BR().filter(x=>x.n!==o).map(x=>`<option>${e(x.n)}</option>`).join('')}</select></div>`,()=>{const to=val('bTo');const c=moveBrand(o,to);log('Gộp thương hiệu',`<span class="diff"><s>${e(o)}</s> → <b>${e(to)}</b></span> · ${c} sản phẩm`);toast('Đã gộp '+c+' sản phẩm');render();return true},'Gộp')});
+ document.querySelectorAll('[data-mg]').forEach(b=>b.onclick=()=>{const gr=b.dataset.mg.split('|');modal('Gộp thương hiệu trùng','Chọn tên giữ lại; các tên còn lại gộp vào',`<div class="f full"><label>Giữ lại</label><div class="chk">${gr.map((n,i)=>`<label><input type="radio" name="keep" value="${e(n)}" ${i?'':'checked'}>${e(n)}</label>`).join('')}</div></div>`,()=>{const keep=document.querySelector('input[name=keep]:checked').value;let c=0;gr.filter(n=>n!==keep).forEach(n=>c+=moveBrand(n,keep));log('Gộp thương hiệu trùng',`<span class="diff"><s>${e(gr.filter(n=>n!==keep).join(', '))}</s> → <b>${e(keep)}</b></span> · ${c} sản phẩm`);toast('Đã gộp');render();return true},'Gộp')})};
+
+// 9. Tra cứu hàng (chỉ xem)
+const STS=[['Trong kho','t-ok'],['Trong kho','t-ok'],['Tại studio','t-y'],['Đang cho mượn','t-y'],['Trong kho','t-ok'],['Đang live','t-y'],['Đã trả brand','t-mut']];
+const UNITS=PRODUCTS.flatMap((p,i)=>Array.from({length:i%3===0?2:1},(_,j)=>{const s=STS[(i+j)%STS.length];const k=KHO.find(x=>x.code===p.kho);
+ const at=s[0]==='Trong kho'?(k?k.tang+' · Kho '+k.code:'—'):s[0]==='Tại studio'?STUDIOS[i%3][0]+' · '+STUDIOS[i%3][2]:s[0]==='Đang live'?'ST3 · Lầu 3':s[0]==='Đang cho mượn'?'KOL Vy (hạn 06/12)':'Đã rời kho';
+ return{epc:'E2003412'+String(i*10+j+100181).padStart(16,'0'),p,st:s[0],cls:s[1],at,hsd:(D[p.id]&&D[p.id][19])||'—'}}));
+let lq='',ls='',lk='';
+V.lookup=()=>{const cnt={};UNITS.forEach(u=>cnt[u.st]=(cnt[u.st]||0)+1);
+ const L0=UNITS.filter(u=>(!ls||u.st===ls)&&(!lk||u.p.kho===lk)&&(!lq||(u.epc+' '+u.p.name+' '+u.p.shop+' '+u.p.item+' '+u.p.brand).toLowerCase().includes(lq)));const R=paged('lookup',L0);
+ return hdr('9. Tra cứu hàng','Tìm một món hàng đang ở đâu, trạng thái gì. Chỉ xem: nhận, xuất, cho mượn do kho làm trên SampleFlow.')+
+ `<div class="grid g4" style="margin-bottom:16px">${['Trong kho','Tại studio','Đang live','Đang cho mượn'].map(s=>`<div class="card kpi stat ${ls===s?'on':''}" data-ls="${s}"><span>${s}</span><b>${cnt[s]||0}</b><small>món · bấm để lọc</small></div>`).join('')}</div>
+ <div class="card"><div class="filters"><label class="search">⌕<input id="lq" placeholder="Mã thẻ EPC, tên sản phẩm, Shop ID, Item ID, thương hiệu…" value="${e(lq)}"></label>
+  <select id="lsS" style="height:36px;border:1px solid #E5E7EB;border-radius:11px;padding:0 36px 0 14px"><option value="">Mọi trạng thái</option>${[...new Set(STS.map(s=>s[0]))].map(s=>`<option ${ls===s?'selected':''}>${s}</option>`).join('')}</select>
+  <select id="lkS" style="height:36px;border:1px solid #E5E7EB;border-radius:11px;padding:0 36px 0 14px;font:13px 'Roboto'"><option value="">Tất cả kho</option>${khoOpts(lk)}</select></div>
+ <table><thead><tr><th>Mã thẻ (EPC)</th><th>Sản phẩm</th><th>Shop ID</th><th>Kho</th><th>Trạng thái</th><th>Đang ở</th><th>HSD</th></tr></thead><tbody>
+ ${R.rows.map(u=>`<tr data-u2="${u.epc}" style="cursor:pointer"><td class="mono" style="font-size:11.5px">${u.epc}</td><td><div class="pnm" title="${e(u.p.name)}">${e(u.p.name)}</div><small style="color:var(--mut)">${e(u.p.brand)}</small></td><td class="mono">${u.p.shop}</td><td>${kname(u.p.kho)}</td><td style="white-space:nowrap"><span class="tag ${u.cls}">${u.st}</span></td><td style="white-space:nowrap">${e(u.at)}</td><td>${u.hsd}</td></tr>`).join('')||'<tr><td colspan="7" style="text-align:center;color:var(--mut);padding:24px">Không tìm thấy món hàng nào</td></tr>'}</tbody></table>${pagerHtml('lookup',R)}
+ <div class="note">Bấm vào một dòng để xem hành trình của món hàng.</div></div>`};
+A.lookup=()=>{bindPager();const q=document.getElementById('lq');q.oninput=()=>{lq=q.value.toLowerCase();PG.lookup.p=1;const p=q.selectionStart;render();const n=document.getElementById('lq');n.focus();n.setSelectionRange(p,p)};
+ document.getElementById('lsS').onchange=ev=>{ls=ev.target.value;PG.lookup.p=1;render()};
+ document.querySelectorAll('[data-ls]').forEach(c=>c.onclick=()=>{ls=ls===c.dataset.ls?'':c.dataset.ls;PG.lookup.p=1;render()});
+ document.getElementById('lkS').onchange=ev=>{lk=ev.target.value;PG.lookup.p=1;render()};
+ document.querySelectorAll('[data-u2]').forEach(r=>r.onclick=()=>{const u=UNITS.find(x=>x.epc===r.dataset.u2);const k=KHO.find(x=>x.code===u.p.kho);
+  const ev=[['20/11/2026 09:12','Nhận hàng, dán tem RFID',(k?k.leader:'')+' · '+(k?k.tang:'')],['20/11/2026 09:15','Vào kho','Kho '+u.p.kho]];if(u.st!=='Trong kho')ev.push(['25/11/2026 14:00',u.st,u.at]);
+  modal(e(u.p.name),'Mã thẻ '+u.epc,`<div class="full" style="display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;font-size:12.5px">
+   ${[['Trạng thái',`<span class="tag ${u.cls}">${u.st}</span>`],['Đang ở',e(u.at)],['Shop ID',u.p.shop],['Item ID',u.p.item||'—'],['Thương hiệu',e(u.p.brand)],['Kho',u.p.kho],['Hạn sử dụng',u.hsd],['Cần trả brand',u.p.ret?'Có':'Không']].map(x=>`<div><span style="color:var(--mut);display:block">${x[0]}</span><b style="font-weight:500">${x[1]}</b></div>`).join('')}</div>
+   <div class="full" style="margin-top:6px"><b>Hành trình</b>${ev.map(x=>`<div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px"><span style="color:var(--mut);width:120px;flex:none">${x[0]}</span><span>${x[1]} <span style="color:var(--mut)">· ${e(x[2])}</span></span></div>`).join('')}</div>`,()=>true,'Đóng')})};
+V.logs=()=>hdr('Nhật ký thao tác','Mọi chỉnh sửa trên trang ADMIN: ai, lúc nào, giá trị cũ → mới.')+
+ `<div class="card"><table><thead><tr><th>Thời gian</th><th>Người</th><th>Thao tác</th><th>Chi tiết</th></tr></thead><tbody>${LOGS.map(l=>`<tr><td style="white-space:nowrap;color:var(--mut)">${l.at}</td><td>${e(l.by)}</td><td>${e(l.what)}</td><td>${l.d}</td></tr>`).join('')}</tbody></table></div>`;
+
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==cur&&V[h]!==undefined){cur=h;render()}});
+{const _lg=V.logs;V.logs=()=>retitle(_lg(),'10. Nhật ký','Ai đã sửa gì, lúc nào, giá trị cũ → mới. Dùng để kiểm tra khi có sai sót.')}
+render();
+</script>
+</body>
+</html>

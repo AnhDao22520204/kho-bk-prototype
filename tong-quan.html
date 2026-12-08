@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>SampleFlow - Tổng quan</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+ /* Bảng màu (theo mẫu tham khảo): than chì + một tông vàng mềm + xám ấm. Không dùng xám xanh lạnh. */
+ --side:#232325;--yel:#F5C842;--ink:#1F1F22;--mut:#87847C;--bg:#F4F3F0;--card:#fff;--line:#EFEDE7;--track:#F0EEE9;
+ --acc:#F5C842;--acc-soft:#FAE7A5;--acc-tint:#FFF6DA;
+ /* bảng vàng-nâu (292C31 070706 2D1F11 89612B AC8B56 CDAD69 F4E185) cho mục đích, shop, 3 kho */
+ --m-0:#2D1F11;--m-1:#89612B;--m-2:#F4E185;
+ /* thanh: vàng cho điểm nhấn, vàng nhạt cho phần còn lại, xám ấm cho cột thường */
+ --bar:#CDAD69;--bar-lite:#FAE7A5;--bar-soft:#E9E6DF;
+ /* thẻ theo trạng thái (PA1 – đen than): trong kho than chì, đang mượn be, thất lạc đỏ */
+ --ok:#303030;--borrow:#D8CEB9;--lost:#C64A4D;--studio:#CDAD69;
+ /* phần "đang mượn": sọc chéo xám như phần còn trống trong mẫu */
+ --hatch:repeating-linear-gradient(135deg,#D4D0C7 0 2px,#F0EEE9 2px 5px);
+ /* vòng tròn 3 kho: đồng / kaki / vàng kim */
+ --k-LUCKY:#89612B;--k-MIN:#AC8B56;--k-MIT:#CDAD69;
+ --good:#2F7D4F;--warn:#9A6A00;--crit:#C2452F;--good-bg:#E6F3EA;--warn-bg:#FFF3D1;--crit-bg:#FBE9E4}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Roboto',sans-serif;background:linear-gradient(160deg,#EEEEF0 0%,#F5F3EE 45%,#F8EFD3 100%) fixed var(--bg);color:var(--ink);font-size:13px;-webkit-font-smoothing:antialiased}
+.app{display:flex;min-height:100vh}
+aside{width:240px;flex:none;background:var(--side);color:#fff;display:flex;flex-direction:column;justify-content:space-between;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center;padding:20px 18px 26px}
+.logo{width:38px;height:38px;border-radius:11px;background:var(--yel);display:grid;place-items:center;color:#000}
+.brand b{font-size:16px;display:block}.brand small{color:#A19E96;font-size:11.5px}
+nav a{display:flex;align-items:center;gap:11px;margin:4px 12px;padding:10px 14px;border-radius:12px;color:#D6D3CC;text-decoration:none;font-weight:500;font-size:13px}
+nav a svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8}
+nav a.on{background:var(--yel);color:#000;font-weight:700;border-radius:999px}
+nav a .bd{margin-left:auto;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.12)}
+nav a.on .bd{background:rgba(0,0,0,.14)}
+.user{margin:14px;padding:10px;border-radius:16px;background:#2C2C2F;display:flex;align-items:center;gap:10px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--yel);color:#000;font-weight:700;display:grid;place-items:center}
+.user b{font-size:12.5px;display:block}.user span{font-size:10px;background:#3A3A3E;color:#F5C842;padding:2px 6px;border-radius:6px}
+.user a{display:grid;color:#A19E96}
+/* thanh trên cùng: chuông thông báo + tài khoản */
+.topbar{display:flex;justify-content:flex-end;align-items:center;gap:18px;margin:-24px -28px 20px;padding:10px 28px;border-bottom:1px solid #E6E2DA}
+.tb-ic{width:38px;height:38px;border:0;border-radius:50%;background:none;color:#5C5A55;display:grid;place-items:center;cursor:pointer}
+.tb-ic:hover,.tb-ic:focus-visible{background:rgba(0,0,0,.05);outline:none}
+.acct{position:relative}
+.acct-btn{display:flex;align-items:center;gap:12px;padding:4px 6px 4px 4px;border:0;border-radius:999px;background:none;cursor:pointer;font:inherit;color:var(--ink);text-align:left}
+.acct-btn:hover,.acct-btn:focus-visible{background:rgba(0,0,0,.04);outline:none}
+.acct-av{width:42px;height:42px;border-radius:50%;background:var(--yel);color:#000;font-weight:700;font-size:16px;display:grid;place-items:center;flex:none}
+.acct-btn b{display:block;font-size:13.5px;font-weight:700}.acct-btn small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
+.acct-btn svg.chev{color:#87847C;margin-left:8px}
+.acct-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);min-width:180px;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid #ECE8E1;border-radius:12px;box-shadow:0 10px 28px rgba(30,25,10,.12);z-index:30}
+.acct.open .acct-menu{display:block}
+.acct-menu a{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:13px}
+.acct-menu a:hover,.acct-menu a:focus{background:#F5F2EC;outline:none}
+main{flex:1;min-width:0;padding:24px 28px 36px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.top h1{font-size:26px;margin:0}.top p{margin:4px 0 0;color:var(--mut)}
+.tools{display:flex;gap:10px;align-items:center}
+.tabs{display:flex;gap:4px;padding:4px;background:#fff;border-radius:999px;box-shadow:0 2px 8px rgba(30,25,10,.05)}
+.tabs button{border:0;background:none;padding:7px 14px;border-radius:999px;font:500 12.5px 'Roboto';color:#5C5A55;cursor:pointer;display:flex;align-items:center;gap:7px}
+.dot.r{border-radius:50%;width:8px;height:8px}
+.tabs button.on{background:#232325;color:#fff}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:12px;border:0;background:#232325;font:700 12.5px 'Roboto';color:#fff;text-decoration:none;white-space:nowrap}
+.btn i{font-style:normal;color:var(--yel);font-size:15px;line-height:1}
+.card{background:var(--card);border-radius:20px;padding:18px 20px;box-shadow:0 1px 2px rgba(30,25,10,.04),0 6px 20px rgba(30,25,10,.05);min-width:0}
+.card .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}
+.card .ttl{display:flex;align-items:center;gap:10px}
+.card .ttl i{width:30px;height:30px;border-radius:10px;background:#FFF6DA;color:#9A6A00;display:grid;place-items:center;flex:none}
+.card .ttl i svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.card h3{margin:0;font-size:14.5px;font-weight:700}.card .ttl small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.card .hd>small{color:var(--mut);font-size:12px}
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}
+.kpi{position:relative;overflow:hidden;padding:16px 18px}
+.kpi .ic{width:36px;height:36px;border-radius:11px;background:#F3F1EC;color:#4A4844;display:grid;place-items:center}
+.kpi .ic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.kpi span{display:block;color:var(--mut);font-size:12.5px;margin-top:12px}
+.kpi b{display:block;font-size:28px;font-weight:700;margin:2px 0 4px;font-variant-numeric:tabular-nums}
+.kpi small{font-size:12px;color:var(--mut)}.kpi small em{font-style:normal;font-weight:700;color:var(--ink)}
+.kpi small em.neg{color:var(--crit)}
+.kpi svg.mini{position:absolute;right:12px;top:14px;width:92px;height:46px}
+/* ô KPI: nền trắng, rê chuột/chọn bằng bàn phím thì chuyển nền tối; cả ô bấm được */
+a.kpi{color:inherit;text-decoration:none;cursor:pointer;transition:background .18s,color .18s,transform .18s,box-shadow .18s}
+.kpi:hover,.kpi:focus-visible{background:#232325;color:#fff;transform:translateY(-2px);box-shadow:0 10px 26px rgba(30,25,10,.16);outline:none}
+.kpi:focus-visible{box-shadow:0 0 0 3px var(--yel),0 10px 26px rgba(30,25,10,.16)}
+.kpi .ic,.kpi span,.kpi small,.kpi small em{transition:background .18s,color .18s,border-color .18s}
+.kpi:hover .ic,.kpi:focus-visible .ic{background:rgba(245,200,66,.18);color:var(--yel)}
+.kpi:hover span,.kpi:hover small,.kpi:focus-visible span,.kpi:focus-visible small{color:#A19E96}
+.kpi:hover small em,.kpi:focus-visible small em{color:var(--yel)}
+.kpi:hover small em.neg,.kpi:focus-visible small em.neg{color:#FF8A7A}
+/* lưới */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:16px}
+.s2{grid-column:span 2}.s3{grid-column:span 3}.r2{grid-row:span 2}
+svg text{font-family:'Roboto',sans-serif}
+/* donut */
+.dn{display:flex;flex-direction:column;align-items:center;gap:14px}
+.dl{display:flex;flex-direction:column;gap:9px;width:100%}
+.dl div{display:grid;grid-template-columns:10px 1fr auto auto;gap:8px;align-items:center;font-size:12.5px}
+.dl b{font-variant-numeric:tabular-nums;font-weight:500}.dl small{color:var(--mut);width:34px;text-align:right}
+.dot{width:9px;height:9px;border-radius:3px;display:inline-block;flex:none}
+/* thanh ngang */
+.hbar{display:flex;flex-direction:column;gap:12px}
+.hbar .lb{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px}.hbar .lb b{font-weight:500}
+.hbar .tr{height:10px;background:var(--track);border-radius:5px;display:flex;gap:2px;overflow:hidden}
+.hbar .tr i{display:block;height:100%}
+.legend{display:flex;gap:12px;font-size:12px;color:#5C5A55;flex-wrap:wrap;margin-top:10px}.legend span{display:inline-flex;align-items:center;gap:6px}
+/* kho */
+.khos{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.kho .t{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.kho .t b{font-size:15px}.kho .t a{margin-left:auto;font-size:12px;color:#5C5A55;text-decoration:none}
+.kho .bd2{display:flex;align-items:center;gap:14px}
+.kho .nums{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;flex:1}
+.kho .nums span{display:block;font-size:11.5px;color:var(--mut)}.kho .nums b{font-size:18px;font-variant-numeric:tabular-nums}
+.kho .pp{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:#5C5A55;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{background:#F3F1EC;border-radius:999px;padding:2px 9px;font-size:11.5px}
+.kho .pp .pl{width:62px;flex:none;color:var(--mut)}
+.kho .pp.sub{margin-top:6px;padding-top:0;border-top:0}
+.chip.main{background:#232325;color:#fff;font-weight:500}
+/* bảng */
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;color:#9A978F;text-align:left;font-weight:500;padding:9px 8px;background:#FAF9F6}
+th:first-child{border-radius:10px 0 0 10px}th:last-child{border-radius:0 10px 10px 0}
+td{padding:10px 8px;border-top:1px solid var(--line);font-size:12.5px;vertical-align:middle}
+tr:nth-child(2) td{border-top:0}
+.pn{display:flex;align-items:center;gap:10px}.pn img{width:34px;height:34px;border-radius:9px;object-fit:contain;background:#F3F1EC;flex:none}
+.pn span{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;max-width:420px}
+.pt{min-width:0}.pt small.epc{display:block;margin-top:3px;font:500 11px ui-monospace,Consolas,monospace;color:var(--mut);letter-spacing:.02em;cursor:help}
+/* dòng bấm được + ngăn chi tiết bên phải */
+#alerts tr.rw{cursor:pointer}
+#alerts td.nw{white-space:nowrap}
+#alerts tr.rw:hover td,#alerts tr.rw:focus-visible td{background:#FAF8F3}
+#alerts tr.rw:focus-visible{outline:2px solid #CDAD69;outline-offset:-2px}
+#alerts tr.rw td:last-child{position:relative;padding-right:30px}
+#alerts tr.rw td:last-child::after{content:'›';position:absolute;right:10px;top:50%;transform:translateY(-54%);font-size:20px;color:#B9B4AA}
+#alerts tr.rw:hover td:last-child::after{color:var(--ink)}
+.dw-bg{position:fixed;inset:0;background:rgba(25,22,15,.28);opacity:0;transition:opacity .2s;z-index:50}
+.dw-bg.on{opacity:1}
+.dw{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:#fff;box-shadow:-12px 0 40px rgba(30,25,10,.16);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s ease;z-index:51}
+.dw.on{transform:none}
+.dw[hidden],.dw-bg[hidden]{display:none}
+.dw-h{display:flex;gap:14px;align-items:flex-start;padding:22px 18px 18px 22px;border-bottom:1px solid var(--line)}
+.dw-h img{width:56px;height:56px;border-radius:12px;object-fit:contain;background:#F3F1EC;flex:none}
+.dw-h>div{flex:1;min-width:0}
+.dw-h h2{margin:0;font-size:15px;line-height:1.4;font-weight:600}
+.dw-h p{margin:4px 0 0;font-size:12px;color:var(--mut)}
+.dw-h p.dw-bk{margin-top:6px;font-size:12px;color:#A19E96;word-break:break-all}
+.dw-x{border:0;background:none;width:32px;height:32px;border-radius:50%;cursor:pointer;color:#5C5A55;font-size:14px;flex:none}
+.dw-x:hover,.dw-x:focus-visible{background:#F3F1EC;outline:none}
+.dw-b{flex:1;overflow:auto;padding:0 22px 8px}
+.dw-b section{padding:16px 0;border-bottom:1px solid var(--line)}.dw-b section:last-child{border-bottom:0}
+.dw-b h3{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.dw-b h3 span{min-width:20px;padding:1px 7px;border-radius:999px;background:#F0EEE9;color:var(--ink);letter-spacing:0;text-align:center}
+.dw dl{margin:0}.dw dt{font-size:11.5px;color:var(--mut)}.dw dd{margin:2px 0 0;font-size:14px;font-weight:600}
+.dw-g{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.dw-g div{background:#F7F5F0;border-radius:10px;padding:10px 12px}
+.dw-exp{display:flex;align-items:center;gap:10px}.dw-exp b{font-size:20px;font-weight:700}
+.dw-why{margin:6px 0 10px;font-size:12.5px;color:#5C5A55}
+.dw-l div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px dashed #E8E4DC}
+.dw-l dt{font-size:13px}.dw-l dd{margin:0;font-size:13px;font-weight:500;text-align:right}
+.dw-t{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.dw-t li{border:1px solid #ECE8E1;border-radius:12px;padding:10px 10px 10px 12px}
+.dw-t li.hi{border-color:#232325;box-shadow:inset 0 0 0 1px #232325}
+.dw-e{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dw-e code{font:500 12.5px ui-monospace,Consolas,monospace;letter-spacing:.02em;word-break:break-all}
+.dw-c{position:relative;border:0;background:none;width:28px;height:28px;border-radius:8px;color:#87847C;cursor:pointer;display:grid;place-items:center;flex:none}
+.dw-c:hover,.dw-c:focus-visible{background:#F3F1EC;color:var(--ink);outline:none}
+.dw-c.ok{color:var(--good)}
+.dw-c.ok::after{content:'Đã chép';position:absolute;right:100%;margin-right:4px;font:500 11px 'Roboto';white-space:nowrap;color:var(--good)}
+.dw-s{display:flex;align-items:center;gap:8px;margin-top:6px}.dw-s .st{flex:none}.dw-s small{min-width:0;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dw-s small b{color:var(--ink);font-weight:600}
+.dw-n{margin:0;font-size:13px;line-height:1.55}
+.dw-f{padding:14px 22px;border-top:1px solid var(--line)}
+.dw-f a{display:block;text-align:center;padding:10px;border-radius:999px;background:#232325;color:#fff;text-decoration:none;font-size:13px;font-weight:500}
+.dw-f a:hover,.dw-f a:focus-visible{background:#000;outline:none}
+/* ngăn chi tiết dạng thẻ (tab Thẻ đang mượn / thất lạc) */
+.dw{overflow:hidden}.dw-b{overflow-x:hidden}
+.dw-me{border:1px solid #232325;border-radius:12px;padding:12px 14px}
+.dw-me>.st{margin:6px 0 4px}
+.dw-me .dw-l div:first-of-type{border-top:0}
+.dw-l.flat div:first-of-type{border-top:0}
+.dw-tl{list-style:none;margin:0 0 0 5px;padding:0 0 0 16px;border-left:2px solid #ECE8E1}
+.dw-tl li{position:relative;display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:0 0 12px}.dw-tl li:last-child{padding-bottom:0}
+.dw-tl li::before{content:'';position:absolute;left:-23px;top:3px;width:8px;height:8px;border-radius:50%;background:#C9C3B8;border:2px solid #fff}
+.dw-tl li.w::before{background:#D9A62B}.dw-tl li.c::before{background:var(--crit)}
+.dw-tl b{font-size:13px;font-weight:600}.dw-tl time{grid-column:2;grid-row:1;font-size:12px;color:var(--mut)}.dw-tl small{grid-column:1/-1;font-size:12px;color:var(--mut)}
+.dw-o{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.dw-o li{display:flex;align-items:center;gap:8px;min-height:28px;font-size:12px;color:var(--mut)}.dw-o code{font:500 12px ui-monospace,Consolas,monospace;color:var(--ink)}
+.dw-o2 li{gap:10px}.dw-o2 .gd{margin-left:auto}.dw-sm{display:block;font-size:11px;font-weight:400;color:var(--mut);margin-top:3px}
+.dw-more{margin-top:8px;border:1px solid #E4E0D8;background:#fff;border-radius:999px;padding:6px 14px;font:500 12px 'Roboto';color:var(--ink);cursor:pointer}
+.dw-exp1{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600}
+.dw-act{display:flex;gap:8px;flex-wrap:wrap}
+.dw-act button{flex:1;padding:10px;border-radius:999px;border:1px solid #E4E0D8;background:#fff;font:500 13px 'Roboto';color:var(--ink);cursor:pointer}
+.dw-act button:hover,.dw-act button:focus-visible{background:#F5F2EC;outline:none}
+.dw-act button.p{background:#232325;border-color:#232325;color:#fff}.dw-act button.p:hover,.dw-act button.p:focus-visible{background:#000}
+.dw-toast{display:none;flex-basis:100%;margin:2px 0 0;font-size:12px;color:var(--good);text-align:center}.dw-toast.on{display:block}
+td .mt{color:var(--mut)}td small.sub{display:block;color:var(--mut);font-size:11px;margin-top:2px;white-space:nowrap}th{white-space:nowrap}
+/* bộ lọc "Hết hạn trong N ngày" ở tab Sắp hết hạn */
+.xbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:-2px 0 12px}
+.xd{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
+.xd input{height:34px;padding:0 10px;border:1px solid #E4E0D8;border-radius:10px;background:#fff;font:400 13px 'Roboto';color:var(--ink)}
+.xd input:focus{outline:none;border-color:#CFC8BB;box-shadow:0 0 0 3px rgba(205,173,105,.25)}
+.dd-menu li.sep{margin-top:4px;position:relative}.dd-menu li.sep::before{content:'';position:absolute;left:6px;right:6px;top:-3px;border-top:1px solid #EFEDE7}
+.xbar .xl,.xbar .xc{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;border:1px solid #E4E0D8;border-radius:10px;background:#fff;font-size:12.5px;color:var(--ink);cursor:pointer;user-select:none}
+.xc:hover{background:#F8F6F1}
+.xc input{width:15px;height:15px;margin:0;accent-color:#232325;cursor:pointer}
+.xc:has(input:checked){border-color:#232325;background:#F8F6F1}
+.xc:has(input:focus-visible){box-shadow:0 0 0 3px rgba(205,173,105,.35)}
+.xbtn{margin-left:auto;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border:1px solid #E4E0D8;border-radius:10px;background:#fff;font:500 12.5px 'Roboto';color:var(--ink);cursor:pointer}
+.xbtn:hover,.xbtn:focus-visible{background:#F8F6F1;border-color:#CFC8BB;outline:none}
+.xbtn:disabled{opacity:.45;cursor:default;background:#fff}
+.xn{font-size:12px;color:var(--mut)}
+.dd{position:relative}
+.dd-btn{display:flex;align-items:center;gap:10px;height:34px;padding:0 4px 0 12px;min-width:128px;border:1px solid #E4E0D8;border-radius:10px;background:#fff;font:400 13px 'Roboto';color:var(--ink);cursor:pointer}
+.dd-btn .v{flex:1;text-align:left;color:#8A867E}
+.dd-btn .u{font-weight:700;color:#5C5A55}
+.dd-btn i{width:26px;height:26px;border-radius:7px;background:#ECE7DF;color:#5C5A55;display:grid;place-items:center;font-style:normal}
+.dd.open .dd-btn,.dd-btn:focus-visible{border-color:#CFC8BB;outline:none;box-shadow:0 0 0 3px rgba(205,173,105,.25)}
+.dd-menu{display:none;position:absolute;top:calc(100% + 6px);left:0;min-width:100%;list-style:none;margin:0;padding:6px;background:#fff;border:1px solid #ECE8E1;border-radius:12px;box-shadow:0 10px 28px rgba(30,25,10,.12);z-index:20}
+.dd.open .dd-menu{display:block}
+.dd-menu li{padding:8px 10px;border-radius:8px;font-size:13px;cursor:pointer;white-space:nowrap}
+.dd-menu li span{margin-left:4px}
+.dd-menu li:hover,.dd-menu li:focus{background:#F5F2EC;outline:none}
+.dd-menu li.on{background:#ECE7DF;font-weight:500}
+p.empty{color:#A19E96;margin:8px 0}
+/* chân bảng "Cần chú ý": hiện 5 dòng, Xem thêm / Thu gọn */
+.more{display:flex;align-items:center;gap:10px;margin-top:4px;padding:12px 8px 0;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}
+.more span{margin-right:auto}
+.more button{border:1px solid #E4E0D8;background:#fff;border-radius:999px;padding:6px 14px;font:500 12px 'Roboto';color:var(--ink);cursor:pointer}
+.more button:hover,.more button:focus-visible{background:#F5F2EC;outline:none}
+.st{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11.5px;white-space:nowrap}
+.st.n{background:#F0EEE9;color:#5C5A55}
+.st.g{background:var(--good-bg);color:var(--good)}.st.w{background:var(--warn-bg);color:var(--warn)}.st.c{background:var(--crit-bg);color:var(--crit)}
+.seg2{display:flex;gap:4px;padding:3px;background:#F3F1EC;border-radius:999px}
+.seg2 button{border:0;background:none;padding:6px 12px;border-radius:999px;font:500 12px 'Roboto';color:#5C5A55;cursor:pointer}
+.seg2 button.on{background:#232325;color:#fff}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:grid;grid-template-columns:32px 1fr auto;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:12.5px;align-items:start}
+.feed li:first-child{border:0;padding-top:2px}
+.feed .ic{width:30px;height:30px;border-radius:9px;background:#F3F1EC;color:#87847C;display:grid;place-items:center}.feed .ic svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
+
+.feed small{display:block;color:var(--mut);margin-top:2px}.feed time{color:#A19E96;font-size:12px;white-space:nowrap}
+.tip{position:fixed;pointer-events:none;background:#232325;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;z-index:50;display:none;white-space:nowrap}
+.note{font-size:12px;color:#A19E96;margin-top:16px}
+
+/* bố cục ô KPI: nhãn + icon cùng hàng, số lớn bên dưới, chú thích cuối */
+.kpi{display:grid;grid-template-columns:1fr auto;grid-template-areas:"lb ic" "val ic" "sub sub";column-gap:12px;align-items:start;padding:16px 18px 14px}
+.kpi .ic{grid-area:ic;width:40px;height:40px;border-radius:12px;align-self:start}
+.kpi span{grid-area:lb;margin:2px 0 0;font-size:13px;line-height:1.3}
+.kpi b{grid-area:val;font-size:30px;line-height:1.15;margin:6px 0 8px}
+.kpi small{grid-area:sub;display:block;text-align:left;padding-top:10px;border-top:1px solid #EFEDE7;line-height:1.3}
+.kpi:hover small,.kpi:focus-visible small{border-top-color:#3A3A3E}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+ <div>
+  <div class="brand"><div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9zm5-4.5A1.5 1.5 0 1 0 8 10.5 1.5 1.5 0 0 0 8 7.5z"/></svg></div><div><b>SampleFlow</b><small>Kho mẫu BeyondK</small></div></div>
+  <nav>
+   <a href="tong-quan.html" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Tổng quan</a>
+   <a href="brand.html"><svg viewBox="0 0 24 24"><path d="M4 9.5L5.6 4h12.8L20 9.5M4 9.5V20h16V9.5M4 9.5c0 1.4 1.1 2.5 2.7 2.5S9.3 10.9 9.3 9.5c0 1.4 1.2 2.5 2.7 2.5s2.7-1.1 2.7-2.5c0 1.4 1.1 2.5 2.6 2.5S20 10.9 20 9.5M10 20v-4.5h4V20"/></svg>Brand</a>
+   <a href="san-pham-chi-tiet.html"><svg viewBox="0 0 24 24"><path d="M3.5 7.5h17v-3h-17zM5 7.5l.7 11a2 2 0 0 0 2 1.9h8.6a2 2 0 0 0 2-1.9l.7-11M10 11.5h4"/></svg>Sản phẩm<span class="bd">25</span></a>
+   <a href="the-rfid-chi-tiet.html"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M10 10v4M13 10v4M16.5 10v4"/></svg>Thẻ RFID<span class="bd">5 chờ nhập</span></a>
+   <a href="xuat-studio.html"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>Xuất studio</a>
+  </nav>
+ </div>
+</aside>
+<main>
+ <header class="topbar"><button type="button" class="tb-ic" title="Thông báo" aria-label="Thông báo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0"/></svg></button><div class="acct" id="acct"><button type="button" class="acct-btn" aria-haspopup="menu" aria-expanded="false"><span class="acct-av">A</span><span><b>Anh Đào</b><small>Quản kho</small></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg></button><ul class="acct-menu" role="menu"><li><a role="menuitem" href="dang-nhap.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h11"/></svg>Đăng xuất</a></li></ul></div></header>
+ <div class="top">
+  <div><h1>Tổng quan</h1><p>Theo dõi sản phẩm và thẻ RFID bạn phụ trách · cập nhật 18/11/2026 17:40 · đang xem <b id="scope">cả 3 kho</b></p></div>
+  <div class="tools"><div class="tabs" id="tabs"></div></div>
+ </div>
+
+ <div class="kpis" id="kpis"></div>
+
+ <div class="grid">
+  <div class="card s2"><div class="hd"><div class="ttl"><div><h3>Thẻ được gán theo ngày</h3><small>1/11 – 18/11/2026 · rê chuột vào cột để xem từng ngày</small></div></div><div style="display:flex;align-items:center;gap:16px"><span style="display:flex;align-items:center;gap:6px;font-size:12px;color:#87847C;white-space:nowrap"><i style="width:10px;height:10px;border-radius:3px;background:#F5C842;display:inline-block"></i>Ngày cao nhất</span><b id="aTotal" style="font-size:20px"></b></div></div><svg id="area" width="100%" height="230"></svg></div>
+  <div class="card"><div class="hd"><div class="ttl"><h3>Mục đích sử dụng</h3></div></div><div class="dn"><svg id="dPurpose" width="150" height="150"></svg><div class="dl" id="lPurpose"></div></div></div>
+  <div class="card"><div class="hd"><div class="ttl"><h3>Sản phẩm theo shop</h3></div><a id="allB" href="san-pham-chi-tiet.html" style="font-size:12px;color:#5C5A55;text-decoration:none;white-space:nowrap"></a></div><div class="hbar" id="cNganh"></div>
+   <div class="hd" style="margin:18px 0 10px"><div class="ttl"><h3>Thẻ theo trạng thái</h3></div><small id="tagTotal"></small></div><div class="hbar" id="cTags"></div><div class="legend" id="legTags"></div></div>
+  <div class="s3 khos" id="khos"></div>
+  <div class="card r2"><div class="hd"><div class="ttl"><h3>Hoạt động gần đây</h3></div><a href="the-rfid-chi-tiet.html" style="font-size:12px;color:#5C5A55;text-decoration:none">Xem tất cả ›</a></div><ul class="feed" id="feed"></ul></div>
+  <div class="card s3"><div class="hd"><div class="ttl"><h3>Cần chú ý</h3></div><div class="seg2" id="alertTabs"><button class="on" data-k="hsd">Sắp hết hạn</button><button data-k="ton">Tồn kho</button><button data-k="std">Quá hạn trả studio</button><button data-k="tag">Thẻ đang mượn / thất lạc</button></div></div><div id="alerts"></div></div>
+ </div>
+ <div class="note">Số sản phẩm, ngành, PIC, hạn sử dụng, tình trạng lấy từ file import. Số thẻ, trạng thái thẻ, mục đích, ngày gán và hoạt động gần đây là dữ liệu minh hoạ (cùng cách tạo với trang Thẻ RFID).</div>
+</main>
+</div>
+<div class="tip" id="tip"></div>
+<script src="xlsx-mini.js"></script>
+<script>
+const D=[["462006215", "45662488099", "ad54960d-c59b-4a42-b926-5f22e898e035", "⭐ MOOD BLUR BALM STICK - Son dưỡng môi họa tiết nhung, 9 màu, 3,5g", "⭐09 HIP BROWN", "CLIO", "HB", "Sắc Đẹp", "Trang điểm", "Hàng mẫu livestream tháng 11", "Clio", "https://shopee.vn/a-i.462006215.45662488099", "https://cdn2-retail-images.kiotviet.vn/2026/07/31/khosample/3a097ab2a82f44488a74217cc9758e7a.png", "392700", "274890", "MIN", "Uyên", "Thỏi", "L6", "22/04/2029", "Còn nguyên", "", "", ""], ["138781248", "43929381964", "92ac9a17-7678-4bdd-8c97-9b1ad81e9016", "Kem chống nắng body dưỡng trắng Sunplay Skin Aqua UV Body Whitening Lotion 150g + Minisize Nước tẩy trang", "150g", "Sunplay", "HB", "Sắc Đẹp", "Chăm sóc da cơ thể", "Kèm quà tặng tẩy trang 40ml", "Sunplay", "https://shopee.vn/a-i.138781248.43929381964", "https://cdn2-retail-images.kiotviet.vn/2026/06/04/khosample/29a0ca3622454d31844474be15f48984.png", "222000", "175000", "MIT", "Hân", "Chai", "G", "05/04/2027", "Còn nguyên", "", "", ""], ["1685796704", "48212724407", "6e39331f-7dc3-4029-b5a3-bde25b4390b0", "Rojukiss Nước Tẩy Trang Làm Sạch Sâu Deep Cleansing Micellar Water 400ml", "400ml", "rojukiss", "HB", "Sắc Đẹp", "Chăm sóc da mặt", "Mẫu dùng cho KOL review", "Rojukiss Vietnam", "https://shopee.vn/a-i.1685796704.48212724407", "https://placehold.co/600x600/png?text=rojukiss", "219000", "129000", "MIT", "Lê Duy", "Chai", "G", "12/03/2029", "Đã sử dụng", "05/10/2026", "12 tháng", "Đã dùng khoảng 1/4 chai để quay review, nắp bật còn kín, không rò rỉ"], ["1223085409", "51106019359", "379d141c-e681-4e11-839d-64f8b9b924b6", "Kem đánh răng trắng sáng EUTHYMOL Whitening 20G", "20g", "EUTHYMOL", "HB", "Sắc Đẹp", "Chăm sóc răng miệng", "Hàng tặng kèm combo", "LG Premium Care", "https://shopee.vn/-HB-GIFT-Kem-%C4%91%C3%A1nh-r%C4%83ng-tr%E1%BA%AFng-s%C3%A1ng-EUTHYMOL-Whitening-20G-i.1223085409.51106019359", "https://cdn2-retail-images.kiotviet.vn/2026/06/04/khosample/e5c534bdeaf64befbbd1b016b0d62f21.png", "45000", "35000", "MIN", "Uyên", "Tuýp", "L6", "05/03/2028", "Còn nguyên", "", "", ""], ["1306398160", "40522198934", "54cd890d-fa2d-4ebf-b182-8c7ef49fc72b", "Lotion Cân Bằng Ẩm & Hỗ Trợ Làm Dịu Da Snowy Region 160ml", "160ml", "CHANDO", "HB", "Sắc Đẹp", "Chăm sóc da mặt", "Mẫu chụp ảnh sản phẩm", "Chando Himalaya", "https://shopee.vn/a-i.1306398160.40522198934", "https://cdn2-retail-images.kiotviet.vn/2026/08/06/khosample/0f6f2e6ccfda43918dbf10deeec4e19b.png", "329000", "259000", "MIT", "Trang", "Chai", "G", "27/05/2028", "Còn nguyên", "", "", ""], ["462006215", "47612491570", "8ad3880c-f508-455e-bce3-15b61094222f", "⭐ PORELESS PRIMER POT - Primer hũ, 3 loại, che phủ lỗ chân lông 10g", "#01 Natural", "Peripera", "HB", "Sắc Đẹp", "Trang điểm", "Hàng mẫu livestream tháng 11", "Clio", "https://shopee.vn/a-i.462006215.47612491570", "https://cdn2-retail-images.kiotviet.vn/2026/07/31/khosample/dfed904254de46d5b17ba562286f2d44.png", "320000", "224000", "MIN", "Uyên", "Hũ", "L6", "15/12/2028", "Còn nguyên", "", "", ""], ["462006215", "28745081057", "1c567478-38c1-47c5-9233-0761f44311ca", "⭐ Bảng tạo khối V-shading Detail- 3 màu, 9,8g", "#01 Neutral", "Peripera", "HB", "Sắc Đẹp", "Trang điểm", "Mẫu quay video hướng dẫn", "Clio", "https://shopee.vn/a-i.462006215.28745081057", "https://cdn1-retail-images.kiotviet.vn/2026/07/31/khosample/523dcdd0480b4d4ba3f97473597849b5.png", "380000", "266000", "MIN", "Uyên", "Hộp", "L6", "29/04/2029", "Còn nguyên", "", "", ""], ["193849872", "42315753244", "76072fc9-3b51-453f-80a1-20e6536906d5", "Mặt Nạ Đất Sét Đậu Đỏ Beauty Of Joseon Red Bean Refreshing Pore Mask 140ml", "140ml", "Beauty of Joseon", "HB", "Sắc Đẹp", "Chăm sóc da mặt", "Mẫu dùng cho KOL review", "beautyhub.vn", "https://shopee.vn/a-i.193849872.42315753244", "https://cdn2-retail-images.kiotviet.vn/2026/07/02/khosample/d87d5eacbeb24d89af29e5b3e367c544.png", "395000", "299000", "MIT", "Hân", "Hũ", "G", "09/10/2027", "Đã sử dụng", "21/10/2026", "12 tháng", "Đã dùng 2 lần để quay video, mặt sản phẩm có vết lấy, nắp và màng trong còn giữ"], ["193849872", "56657358792", "5a536f4b-8434-48db-ae7c-ea5ed0aa0409", "Dầu Xả Chando Himalaya Volumizing & Hydrating Conditioner Cấp Ẩm & Làm Phồng Tóc 600g", "600g", "CHANDO", "HB", "Sắc Đẹp", "Chăm sóc tóc", "Hàng mẫu chương trình 12.12", "beautyhub.vn", "https://shopee.vn/D%E1%BA%A7u-X%E1%BA%A3-Chando-Himalaya-Volumizing-Hydrating-Conditioner-C%E1%BA%A5p-%E1%BA%A8m-L%C3%A0m-Ph%E1%BB%93ng-T%C3%B3c-600g-i.193849872.56657358792", "https://cdn2-retail-images.kiotviet.vn/2026/06/04/khosample/89bd0a37ba6c440c8819ef1a2f780eb5.png", "289000", "219000", "MIT", "Hân", "Chai", "G", "06/10/2028", "Còn nguyên", "", "", ""], ["1582983276", "52752493596", "7fc50d88-581a-46b2-a5d6-072edd6e72ae", "Bảng Phấn Mắt 12 màu CLIO Pro Eye Palette Air (7.2g)", "#02 Coral Pink", "CLIO", "HB", "Sắc Đẹp", "Trang điểm", "Mẫu chụp ảnh sản phẩm", "clio_beautystore", "https://shopee.vn/B%E1%BA%A3ng-Ph%E1%BA%A5n-M%E1%BA%AFt-12-m%C3%A0u-CLIO-Pro-Eye-Palette-Air-(7.2g)-i.1582983276.52752493596", "https://cdn2-retail-images.kiotviet.vn/2026/07/31/khosample/a5f6d44f07ae41b696ade01ea79195cd.png", "549000", "439000", "MIN", "Uyên", "Hộp", "L6", "17/02/2029", "Còn nguyên", "", "", ""], ["1771668082", "45013487618", "66b9fac6-e97d-405e-8fc6-3b701b6992eb", "Sữa Tắm Serum Dove Dưỡng Thể Tái Tạo Độ Ẩm Sáng Mịn Rạng Rỡ Chăm Sóc Dịu Nhẹ Cho Da Chai 500G", "500g", "Dove", "HB", "Sắc Đẹp", "Tắm & chăm sóc cơ thể", "Hàng tặng kèm combo", "dove_store", "https://shopee.vn/S%E1%BB%AFa-T%E1%BA%AFm-Serum-Dove-D%C6%B0%E1%BB%A1ng-Th%E1%BB%83-T%C3%A1i-T%E1%BA%A1o-%C4%90%E1%BB%99-%E1%BA%A8m-S%C3%A1ng-M%E1%BB%8Bn-R%E1%BA%A1ng-R%E1%BB%A1-Ch%C4%83m-S%C3%B3c-D%E1%BB%8Bu-Nh%E1%BA%B9-Cho-Da-Chai-500G-i.1771668082.45013487618", "https://cdn2-retail-images.kiotviet.vn/2026/07/15/khosample/739bb2c508864c02a0781da7b5515ff1.png", "245000", "189000", "LUCKY", "Trang", "Chai", "L6", "19/10/2027", "Còn nguyên", "", "", ""], ["1794130819", "48259589572", "eb5b8b14-49b1-49e4-abec-854a84e79cce", "Son Dưỡng Hiệu Chỉnh Sắc Môi Tự Nhiên LipIce Sheer Color (2.4g)", "Đỏ cherry", "LipIce Sheer Color", "HB", "Sắc Đẹp", "Trang điểm", "Mẫu dùng cho KOL review", "rohto_mentholatum_official", "https://shopee.vn/Son-D%C6%B0%E1%BB%A1ng-Hi%E1%BB%87u-Ch%E1%BB%89nh-S%E1%BA%AFc-M%C3%B4i-T%E1%BB%B1-Nhi%C3%AAn-LipIce-Sheer-Color-(2.4g)-i.1794130819.48259589572", "https://cdn2-retail-images.kiotviet.vn/2026/06/03/khosample/6e24b8668f50483bb7b1ecce9a053987.png", "85000", "69000", "MIT", "Đức", "Thỏi", "G", "26/04/2027", "Còn nguyên", "", "", ""], ["1794130819", "40730320119", "486a3c30-c607-417e-9285-4859bf360f5e", "Son Dưỡng Môi Có Màu LipIce Sheer Color Q 2.4g Hiệu Chỉnh Sắc Môi Tự Nhiên Hương Trà Ngọt Ngào", "Hồng đào", "LipIce Sheer Color", "HB", "Sắc Đẹp", "Trang điểm", "Hàng mẫu livestream tháng 11", "rohto_mentholatum_official", "https://shopee.vn/Son-D%C6%B0%E1%BB%A1ng-M%C3%B4i-C%C3%B3-M%C3%A0u-LipIce-Sheer-Color-Q-2.4g-Hi%E1%BB%87u-Ch%E1%BB%89nh-S%E1%BA%AFc-M%C3%B4i-T%E1%BB%B1-Nhi%C3%AAn-H%C6%B0%C6%A1ng-Tr%C3%A0-Ng%E1%BB%8Dt-Ng%C3%A0o-i.1794130819.40730320119", "https://cdn2-retail-images.kiotviet.vn/2026/06/03/khosample/1adce990e7fd4b75aad5584d92e1bcb3.png", "89000", "72000", "MIT", "Đức", "Thỏi", "G", "28/03/2027", "Còn nguyên", "", "", ""], ["1794130819", "47809620239", "71523c16-e49e-4dce-bfff-e5b922c1c3cc", "Xịt khử mùi hương nước hoa Refre Whitening Perfume 30ml (Tùy chọn)", "Hương Sweet Floral", "Refre", "HB", "Sắc Đẹp", "Tắm & chăm sóc cơ thể", "Mẫu quay video hướng dẫn", "rohto_mentholatum_official", "https://shopee.vn/X%E1%BB%8Bt-Kh%E1%BB%AD-M%C3%B9i-H%C6%B0%C6%A1ng-Hoa-H%C6%B0%C6%A1ng-T%E1%BB%B1-Nhi%C3%AAn-Refre-Ng%E1%BB%8Dt-Ng%C3%A0o-To%E1%BA%A3-H%C6%B0%C6%A1ng-L%C3%A2u-30ml-i.1794130819.47809620239", "https://cdn2-retail-images.kiotviet.vn/2026/06/03/khosample/1ed34ad3087f40e9852f3883a6dab7f9.png", "99000", "79000", "MIT", "Đức", "Chai", "G", "09/01/2027", "Đã sử dụng", "20/06/2026", "6 tháng", "Đã xịt thử khoảng 5 lần khi quay video hướng dẫn, chai còn khoảng 95%, nắp còn kín"], ["1794130819", "57359538769", "9696eb4a-52f9-4853-a19c-c59951d2e156", "Dung Dịch Dưỡng Da MELANO CC Brightening Lotion Rich 170ml Dưỡng Ẩm Làm Đều Màu Da", "170ml", "melano cc", "HB", "Sắc Đẹp", "Chăm sóc da mặt", "Hàng mẫu chương trình 12.12", "rohto_mentholatum_official", "https://shopee.vn/Dung-D%E1%BB%8Bch-D%C6%B0%E1%BB%A1ng-Da-MELANO-CC-Brightening-Lotion-Rich-170ml-D%C6%B0%E1%BB%A1ng-%E1%BA%A8m-L%C3%A0m-%C4%90%E1%BB%81u-M%C3%A0u-Da-i.1794130819.57359538769", "https://cdn2-retail-images.kiotviet.vn/2026/06/03/khosample/88bc2bd7363344339240653280ebeae0.png", "385000", "309000", "MIT", "Đức", "Chai", "G", "30/04/2028", "Còn nguyên", "", "", ""], ["1833626766", "44911614313", "48624a7b-fd9b-426b-b3f0-ee465a835713", "Combo 1 Bột Tẩy Vết Bẩn Quần Áo Oxi Action 500g+1 Xịt Tẩy Vết Bẩn Trước Khi Giặt Vanish Oxi Action Everyday Stains 500ml", "500g + 500ml", "Vanish", "FMCG", "Nhà cửa & Đời sống", "Chất tẩy rửa", "Hàng tặng kèm combo", "vanish_official", "https://shopee.vn/a-i.1833626766.44911614313", "https://cdn2-retail-images.kiotviet.vn/2026/07/16/khosample/0363e24901bb4b409fb31e5f4395a980.png", "259000", "199000", "LUCKY", "Khang", "Bộ", "L6", "04/03/2028", "Còn nguyên", "", "", ""], ["1431787676", "55608930074", "247ce034-ece3-4eb9-966b-b41fd646866f", "Sữa chống nắng dành cho mặt Cancer Council invisible fluid SPF50+ kết cấu mỏng nhẹ, thấm nhanh 50ml CA0002", "50ml", "Cancer Council", "HB", "Sắc Đẹp", "Chăm sóc da mặt", "Mẫu chụp ảnh sản phẩm", "cancercouncil.vn", "https://shopee.vn/S%E1%BB%AFa-ch%E1%BB%91ng-n%E1%BA%AFng-Cancer-Council-SPF50-k%E1%BA%BFt-c%E1%BA%A5u-m%E1%BB%8Fng-nh%E1%BA%B9-50ml-CA0002-i.1431787676.55608930074", "https://cdn2-retail-images.kiotviet.vn/2026/06/17/khosample/7eaecd03cbd94652b06a1d1b698c0515.png", "490000", "399000", "MIN", "Lan Thi", "Tuýp", "L6", "01/07/2027", "Còn nguyên", "", "", ""], ["1431787676", "42430081245", "ee8e84e5-0695-43ef-bf27-ff8febabeb5e", "Son dưỡng môi chống nắng chiết xuất Raspberry Cancer Council SPF50+ 15g CA0009", "15g", "Cancer Council", "HB", "Sắc Đẹp", "Chăm sóc da mặt", "Mẫu dùng cho KOL review", "cancercouncil.vn", "https://shopee.vn/Son-d%C6%B0%E1%BB%A1ng-m%C3%B4i-ch%E1%BB%91ng-n%E1%BA%AFng-chi%E1%BA%BFt-xu%E1%BA%A5t-Raspberry-Cancer-Council-SPF50-15g-CA0009-i.1431787676.42430081245", "https://cdn2-retail-images.kiotviet.vn/2026/06/17/khosample/67ca6265c70546dc9e1bbbdf508c9e27.png", "220000", "179000", "MIN", "Lan Thi", "Thỏi", "L6", "01/08/2027", "Còn nguyên", "", "", ""], ["1334586912", "44717720580", "3cb08e9f-318e-4184-86a9-c7d133d71f6d", "Khăn Len Quàng Cổ WHO.A.U Steve Cable Muffler_WHAMGBT21A", "(20) Red", "WHO.A.U", "Fashion", "Thời Trang Nữ", "Phụ kiện thời trang", "Mẫu chụp lookbook thu đông", "whoau_vietnam", "https://shopee.vn/a-i.1334586912.44717720580", "https://placehold.co/600x600/png?text=WHO.A.U", "929000", "836100", "MIN", "Đức", "Cái", "L6", "31/12/2030", "Còn nguyên", "", "", ""], ["1334586912", "55668612447", "089e84da-eed7-4dfd-88db-1840221304ec", "Áo Khoác Phao WHO.A.U Steve Corduroy Padding_WHJPGBV13F", "(39) Ivory,(85) S", "WHO.A.U", "Fashion", "Thời Trang Nữ", "Áo khoác", "Mẫu chụp lookbook thu đông", "whoau_vietnam", "https://shopee.vn/a-i.1334586912.55668612447", "https://placehold.co/600x600/png?text=WHO.A.U", "2319000", "2087100", "MIN", "Đức", "Cái", "L6", "31/12/2030", "Còn nguyên", "", "", ""], ["1334586912", "48369241784", "3be64871-1dc5-4bc6-9a3c-a9d848a5ab71", "Áo Khoác 2 Mặt WHO.A.U Steve Reversible Puffer Padding(U)[B]_WHJPGBV11U", "(39) Ivory,(100) L", "WHO.A.U", "Fashion", "Thời Trang Nữ", "Áo khoác", "Mẫu livestream thời trang", "whoau_vietnam", "https://shopee.vn/a-i.1334586912.48369241784", "https://placehold.co/600x600/png?text=WHO.A.U", "2319000", "2087100", "MIN", "Đức", "Cái", "L6", "31/12/2030", "Còn nguyên", "", "", ""], ["174232562", "49218825272", "9dd75b0d-83f1-4fc7-8f71-ca8eb1e39116", "Giày Clog Nữ Skechers Foamies Max Cushioning Elite Carnations Thường Ngày - 111699-OWBL", "Off White/Blue,US: 5", "Skechers", "Fashion", "Giày Dép Nữ", "Giày đế bằng", "Mẫu quay video try-on", "skechers_official", "https://shopee.vn/a-i.174232562.49218825272", "https://placehold.co/600x600/png?text=Skechers", "1790000", "1253000", "MIN", "Đức", "Đôi", "L6", "31/12/2030", "Còn nguyên", "", "", ""], ["174232562", "55518018637", "e126149b-59f7-4e73-92c4-e3e4c82d1374", "Giày Búp Bê Nữ Skechers Slip-Ins Modern Comfort Graceful Trend Seeker Thường Ngày - 100970-LIL Air-Cooled Memory Foam", "Lilac,US: 7", "Skechers", "Fashion", "Giày Dép Nữ", "Giày đế bằng", "Mẫu quay video try-on", "skechers_official", "https://shopee.vn/a-i.174232562.55518018637", "https://placehold.co/600x600/png?text=Skechers", "1790000", "1700500", "MIN", "Đức", "Đôi", "L6", "31/12/2030", "Còn nguyên", "", "", ""], ["174232562", "41634959154", "95d9c14d-a8f4-4656-aa70-959acd07e534", "Giày Thể Thao Nữ Skechers Slip-Ins Sport Active Virtue Mystic Thường Ngày - 104747-BKGY Air-Cooled Memory Foam", "Black/Gray,US: 7", "Skechers", "Fashion", "Giày Dép Nữ", "Giày thể thao", "Mẫu livestream thời trang", "skechers_official", "https://shopee.vn/a-i.174232562.41634959154", "https://placehold.co/600x600/png?text=Skechers", "1990000", "1990000", "MIN", "Đức", "Đôi", "L6", "31/12/2030", "Còn nguyên", "", "", ""], ["1664782144", "57868253630", "f82fe8a7-0ba5-42d5-983c-7251facb72d1", "Nước hoa nam Carolina Herrera Bad Boy Cobalt Absolute Eau de Parfum Absolute 50ml", "50ML", "Carolina Herrera", "HB", "Sắc Đẹp", "Nước hoa", "Mẫu test mùi cho KOL", "Carolina Herrera", "https://shopee.vn/a-i.1664782144.57868253630", "https://placehold.co/600x600/png?text=Carolina+Herrera", "3400000", "3399000", "MIN", "Uyên", "Chai", "L6", "15/06/2029", "Đã sử dụng", "12/09/2026", "36 tháng", "Đã xịt test mùi khoảng 10 lần, chai còn khoảng 90%, hộp giấy hơi móp góc"]];
+const KHO=['LUCKY','MIN','MIT'],MD=['Livestream','Test','Minigame'];
+const e=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const TODAY=new Date(2026,10,18);
+const pd=s=>{if(!s)return null;const[d,m,y]=s.split('/').map(Number);return new Date(y,m-1,d)};
+const days=d=>Math.round((d-TODAY)/864e5);
+// hạn dùng thực tế: ngày đến sớm hơn giữa HSD (cột 19) và ngày mở bao bì (cột 21) + thời hạn sau mở (cột 22, vd "12 tháng")
+const fd=d=>`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+const exp=r=>{const hsd=pd(r[19]),m=parseInt(r[22]);let pao=null;if(r[21]&&m){pao=pd(r[21]);pao.setMonth(pao.getMonth()+m)}
+ return pao&&(!hsd||pao<hsd)?{d:pao,by:'pao'}:{d:hsd,by:'hsd'}};
+// thẻ: cùng cách tạo với trang Thẻ RFID (kể cả ngày gán)
+const T=[];D.forEach((r,i)=>{const n=1+(i%3);for(let k=1;k<=n;k++){const out=(i%4===1&&k===2),lost=(i===11&&k===1);
+ T.push({r,i,epc:'E2003412'+String(r[1]).padStart(14,'0')+String(k).padStart(2,'0'),md:MD[i%3],st:lost?'Thất lạc':out?'Đang mượn':'Trong kho',kho:r[15],day:1+((i*3+k)%17)})}});
+// người mượn của thẻ đang mượn — tên lấy từ danh sách "Người mượn" ở trang admin (gán tạm theo sản phẩm)
+const BW=['KOC-Thu Trang','KOL-Vy','Host-Bảo Ngọc','Team Social','KOL-Linh'];
+T.forEach(t=>{if(t.st==='Đang mượn')t.bw=BW[t.i%BW.length]});
+// ngày gán thẻ: phần lớn gán trong 1–18/11/2026; khoảng 1/3 sản phẩm gán từ trước (lùi 35–235 ngày) để tab Tồn kho có hàng lưu kho lâu
+T.forEach(t=>{const k=+t.epc.slice(-2);t.gd=t.i%3===0?new Date(2026,10,18-(35+(t.i*41)%200)+k):new Date(2026,10,t.day);
+ t.day=t.gd.getFullYear()===2026&&t.gd.getMonth()===10&&t.gd.getDate()<=18?t.gd.getDate():0});
+// 2 sản phẩm tồn lâu nhất có thêm thẻ gán sau đó (77 và 8 ngày trước) — để thấy trường hợp nhiều thẻ cùng tồn kho
+[...new Set(T.filter(t=>t.i%3===0).map(t=>t.i))].sort((a,b)=>(b*41)%200-(a*41)%200).slice(0,2).forEach(i=>{const r=D[i],n=T.filter(t=>t.i===i).length;
+ [[n+1,77],[n+2,8]].forEach(([k,ago])=>{const gd=new Date(2026,10,18-ago);T.push({r,i,epc:'E2003412'+String(r[1]).padStart(14,'0')+String(k).padStart(2,'0'),md:MD[i%3],st:'Trong kho',kho:r[15],gd,day:gd.getMonth()===10?gd.getDate():0})})});
+// ngày mượn / hạn trả (mượn 14 ngày) / ngày thất lạc — dữ liệu mẫu, sau này lấy từ phiếu mượn và lịch sử quét
+T.forEach(t=>{if(t.st==='Trong kho')return;
+ t.tf=new Date(t.gd);t.tf.setDate(t.tf.getDate()+t.i%4);if(t.tf>TODAY)t.tf=new Date(TODAY);
+ if(t.st==='Đang mượn'){t.due=new Date(t.tf);t.due.setDate(t.due.getDate()+14)}});
+// hàng đang ở studio: đã xuất đi live, chưa mang về kho — dữ liệu mẫu, sau này lấy từ phiếu ở trang Xuất studio
+// món có giờ kết thúc live đã qua mà chưa về kho = quá hạn trả studio
+const STD=['Studio 2','Studio 3','Studio 5'],XBY=['Khang','Lucky','Min'];
+T.filter(t=>t.st==='Trong kho'&&t.i%4===2&&t.gd<new Date(2026,10,14)).slice(0,7).forEach((t,j)=>{const late=j%3!==2;
+ t.st='Đang ở studio';t.sd=STD[j%3];t.by=XBY[j%3];
+ t.tf=late?new Date(2026,10,17-j%3,19,0):new Date(2026,10,18,14,0);t.end=new Date(t.tf);t.end.setHours(t.tf.getHours()+(late?3:6));
+ t.px='PX-'+String(t.tf.getDate()).padStart(2,'0')+String(t.tf.getMonth()+1).padStart(2,'0')+'-0'+(1+j%3)});
+// giờ "bây giờ" của dữ liệu mẫu: 18/11/2026 10:00 — phiên live 14:00 hôm nay chưa tính quá hạn
+const NOW=new Date(2026,10,18,10,0);
+const stLate=t=>t.st==='Đang ở studio'&&t.end<NOW;
+const lateTxt=t=>{const h=Math.floor((NOW-t.end)/36e5);return h>=24?`${Math.floor(h/24)} ngày ${h%24} giờ`:`${h} giờ`};
+const ft=d=>`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} ${fd(d)}`;
+const stc=s=>s==='Thất lạc'?'c':s==='Đang mượn'?'w':s==='Đang ở studio'?'n':'g';
+const arc=(cx,cy,r,a0,a1)=>{const p=a=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];const[x0,y0]=p(a0),[x1,y1]=p(a1);return `M${x0} ${y0}A${r} ${r} 0 ${a1-a0>Math.PI?1:0} 1 ${x1} ${y1}`};
+// đường cong mượt qua các điểm
+const smooth=P=>P.map((p,i)=>{if(!i)return `M${p[0]} ${p[1]}`;const a=P[i-2]||P[i-1],b=P[i-1],c=p,d=P[i+1]||p;
+ return `C${b[0]+(c[0]-a[0])/6} ${b[1]+(c[1]-a[1])/6} ${c[0]-(d[0]-b[0])/6} ${c[1]-(d[1]-b[1])/6} ${c[0]} ${c[1]}`}).join('');
+function ring(svg,pct,size,stroke,color,track,lb){const r=(size-stroke)/2,c=size/2,L=2*Math.PI*r;svg.setAttribute('viewBox',`0 0 ${size} ${size}`);
+ svg.innerHTML=`<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${track}" stroke-width="${stroke}"/><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${L*pct} ${L}" transform="rotate(-90 ${c} ${c})"/><text x="${c}" y="${c+1}" text-anchor="middle" font-size="${size/4.6}" font-weight="700" fill="#1F1F22">${Math.round(pct*100)}%</text><text x="${c}" y="${c+14}" text-anchor="middle" font-size="9.5" fill="#87847C">${lb}</text>`}
+let cur='ALL';
+function tabs(){document.getElementById('tabs').innerHTML=[['ALL','Tất cả kho'],...KHO.map(k=>[k,'Kho '+k])].map(([k,l])=>`<button class="${cur===k?'on':''}" onclick="cur='${k}';render()">${l}</button>`).join('')}
+const IC={tag:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M10 10v4M13 10v4M16.5 10v4"/>',box:'<path d="M3.5 7.5h17v-3h-17zM5 7.5l.7 11a2 2 0 0 0 2 1.9h8.6a2 2 0 0 0 2-1.9l.7-11"/>',scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',swap:'<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>'};
+function render(){
+ tabs();
+ const P=D.filter(r=>cur==='ALL'||r[15]===cur), TT=T.filter(t=>cur==='ALL'||t.kho===cur);
+ document.getElementById('scope').textContent=cur==='ALL'?'cả 3 kho':'kho '+cur;
+ const soon=P.filter(r=>{const d=exp(r).d;return d&&days(d)<=90&&days(d)>=0});
+ const used=P.filter(r=>r[20]&&r[20]!=='Còn nguyên');
+ const out=TT.filter(t=>t.st==='Đang mượn'),lost=TT.filter(t=>t.st==='Thất lạc'),std=TT.filter(t=>t.st==='Đang ở studio'),inn=TT.length-out.length-lost.length-std.length;
+ const byDay=Array.from({length:18},(_,d)=>TT.filter(t=>t.day===d+1).length);
+ let acc=0;const cum=byDay.map(v=>acc+=v);const last7=byDay.slice(-7).reduce((a,b)=>a+b,0);
+ // KPI
+ const K=[
+  {ic:'tag',l:'Thẻ RFID đã gán',v:TT.length,s:`<em>+${last7}</em> thẻ trong 7 ngày`,m:cum,href:'the-rfid-chi-tiet.html'},
+  {ic:'box',l:'Sản phẩm',v:P.length,s:`<em>${used.length}</em> đã sử dụng / hỏng`,m:[2,3,3,5,6,8,9,12,14,P.length],href:'san-pham-chi-tiet.html'},
+  {ic:'clock',l:'Sắp hết hạn ≤ 90 ngày',v:soon.length,s:soon.length?'<em class="neg">cần xử lý</em>':'không có',m:null,ak:'hsd'},
+  {ic:'swap',l:'Thẻ đang mượn',v:out.length,s:`${lost.length} thẻ thất lạc`,m:null,ak:'tag'}];
+ // 2 ô đầu mở trang chi tiết; 2 ô cuối nhảy xuống bảng "Cần chú ý" đúng tab
+ document.getElementById('kpis').innerHTML=K.map(k=>`<a class="card kpi" href="${k.href||'#alerts'}"${k.ak?` data-ak="${k.ak}"`:''}><div class="ic"><svg viewBox="0 0 24 24">${IC[k.ic]}</svg></div><span>${k.l}</span><b>${k.v}</b><small>${k.s}</small></a>`).join('');
+ // CỘT theo ngày
+ const svg=document.getElementById('area');const W=svg.clientWidth||600,H=230,pl=30,pr=6,pt=26,pb=26;const mx=Math.max(...byDay,1),yT=Math.ceil(mx/2)*2||2;
+ const bw=(W-pl-pr)/byDay.length,Y=v=>H-pb-v/yT*(H-pt-pb);let g='';
+ for(let v=0;v<=yT;v+=yT/2){g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#EFEDE7" stroke-dasharray="3 4"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" font-size="10.5" fill="#A19E96">${v}</text>`}
+ byDay.forEach((v,i)=>{const x=pl+i*bw+bw*.2,w=bw*.6,y=Y(v),h=H-pb-y,hi=v===mx&&v>0;
+  g+=`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(h,0)}" rx="5" fill="${hi?'#F5C842':'var(--bar-soft)'}" data-t="${i+1}/11/2026: ${v} thẻ được gán"/>`;
+  if(hi&&v)g+=`<text x="${x+w/2}" y="${y-7}" text-anchor="middle" font-size="11" font-weight="700" fill="#1F1F22">${v}</text>`;
+  if(i%3===0||i===byDay.length-1)g+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle" font-size="10.5" fill="#A19E96">${i+1}/11</text>`});
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;document.getElementById('aTotal').textContent=TT.length+' thẻ';
+ // DONUT
+ const parts=MD.map((m,i)=>({l:m,n:TT.filter(t=>t.md===m).length,c:`var(--m-${i})`}));const tot=Math.max(TT.length,1);
+ let a=-Math.PI/2,h='';parts.forEach(p=>{if(!p.n)return;const sw=p.n/tot*2*Math.PI;h+=`<path d="${arc(65,65,48,a+.02,a+sw-.02)}" fill="none" stroke="${p.c}" stroke-width="20" data-t="${p.l}: ${p.n} thẻ (${Math.round(p.n/tot*100)}%)"/>`;a+=sw});
+ const dp=document.getElementById('dPurpose');dp.setAttribute('viewBox','0 0 130 130');dp.innerHTML=h+`<text x="65" y="63" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F22">${TT.length}</text><text x="65" y="80" text-anchor="middle" font-size="11" fill="#87847C">tổng thẻ</text>`;
+ document.getElementById('lPurpose').innerHTML=parts.map(p=>`<div><span class="dot" style="background:${p.c}"></span><span>${p.l}</span><b>${p.n}</b><small>${Math.round(p.n/tot*100)}%</small></div>`).join('');
+ // SHOP + TRẠNG THÁI — nhóm theo Shop ID (cột 0), tên shop lấy từ cột "Tên shop" (cột 10) của file import_sanpham.xlsx
+ const shA={};P.forEach(r=>{const id=String(r[0]);(shA[id]=shA[id]||{id,nm:r[10]||id,n:0}).n++});
+ const shE=Object.values(shA).sort((a,b)=>b.n-a.n||a.nm.localeCompare(b.nm));const sh=shE.slice(0,5);const nm=Math.max(...sh.map(s=>s.n),1);
+ document.getElementById('allB').textContent='Xem tất cả ›';
+ document.getElementById('cNganh').innerHTML=sh.map(s=>`<a href="san-pham-chi-tiet.html?shop=${encodeURIComponent(s.id)}" style="display:block;color:inherit;text-decoration:none"><div class="lb"><span>${e(s.nm)}</span><b>${s.n}</b></div><div class="tr"><i style="width:${s.n/nm*100}%;background:var(--bar);border-radius:5px" data-t="${e(s.nm)} · Shop ID ${e(s.id)}: ${s.n} sản phẩm"></i></div></a>`).join('');
+ const SC=[['Trong kho','var(--ok)',inn],['Đang ở studio','var(--studio)',std.length],['Đang mượn','var(--borrow)',out.length],['Thất lạc','var(--lost)',lost.length]];
+ document.getElementById('tagTotal').textContent=TT.length+' thẻ';
+ document.getElementById('cTags').innerHTML=`<div class="tr" style="height:14px;border-radius:7px">${SC.map(([s,c,n])=>n?`<i style="width:${n/tot*100}%;background:${c}" data-t="${s}: ${n} thẻ"></i>`:'').join('')}</div>`;
+ document.getElementById('legTags').innerHTML=SC.map(([s,c,n])=>`<span><span class="dot" style="background:${c}"></span>${s} ${n}</span>`).join('');
+ // 3 KHO
+ document.getElementById('khos').innerHTML=KHO.map(k=>{const p=D.filter(r=>r[15]===k),t=T.filter(x=>x.kho===k);
+  const ii=t.filter(x=>x.st==='Trong kho').length,o=t.filter(x=>x.st==='Đang mượn').length;
+  const s=p.filter(r=>{const d=exp(r).d;return d&&days(d)<=90&&days(d)>=0}).length;
+  const pics=[...new Set(p.map(r=>r[16]).filter(Boolean))];
+  return `<div class="card kho" style="${cur!=='ALL'&&cur!==k?'opacity:.45':''}">
+   <div class="t"><b>Kho ${k}</b><a href="san-pham-chi-tiet.html">Xem sản phẩm ›</a></div>
+   <div class="bd2"><svg class="kr" data-k="${k}" data-p="${t.length?ii/t.length:0}" width="84" height="84" data-t="Thẻ đang trong kho: ${ii}/${t.length} thẻ"></svg>
+    <div class="nums"><div><span>Sản phẩm</span><b>${p.length}</b></div><div><span>Thẻ RFID</span><b>${t.length}</b></div><div><span>Đang mượn</span><b>${o}</b></div><div><span>Sắp hết hạn</span><b>${s}</b></div></div></div>
+   <div class="pp"><span class="pl">PIC chính</span><span class="chip main">${e(k)}</span></div>
+   <div class="pp sub"><span class="pl">PIC phụ</span>${pics.map(x=>`<span class="chip">${e(x)}</span>`).join('')||'—'}</div></div>`}).join('');
+ document.querySelectorAll('.kr').forEach(s=>ring(s,+s.dataset.p,84,9,`var(--k-${s.dataset.k})`,'#F0EEE9','trong kho'));
+ drawAlerts(P,TT);drawFeed(TT);
+}
+let hsdN=90;const HSD_OPT=[30,60,90,180,365];
+const CHEV='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg>';
+// chế độ lọc: 'days' = trong N ngày tới; 'range' = hạn dùng nằm trong khoảng từ–đến
+let hsdOpen=false,hsdLast=[];// chỉ xem hàng đã mở bao bì
+let hsdMode='days',hsdFrom='',hsdTo='';
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const fromIso=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const inHsd=d=>hsdMode==='range'?(!hsdFrom||d>=fromIso(hsdFrom))&&(!hsdTo||d<=fromIso(hsdTo)):days(d)<=hsdN;
+const hsdTxt=()=>hsdMode==='range'?[hsdFrom&&'từ '+fd(fromIso(hsdFrom)),hsdTo&&'đến '+fd(fromIso(hsdTo))].filter(Boolean).join(' ')||'trong khoảng đã chọn':`trong ${hsdN} ngày tới`;
+const hsdBar=n=>{const RG=hsdMode==='range';return `<div class="xbar"><span class="xl">${RG?'Hết hạn':'Hết hạn trong'}</span><div class="dd"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false"><span class="v">${RG?'Khoảng ngày':hsdN}</span>${RG?'':'<span class="u">ngày</span>'}<i>${CHEV}</i></button><ul class="dd-menu" role="listbox">${HSD_OPT.map(v=>{const on=!RG&&v===hsdN;return `<li role="option" tabindex="-1" data-v="${v}" class="${on?'on':''}" aria-selected="${on}">${v}<span>ngày</span></li>`}).join('')}<li role="option" tabindex="-1" data-v="range" class="sep ${RG?'on':''}" aria-selected="${RG}">Chọn khoảng ngày…</li></ul></div>${RG?`<label class="xd">từ <input type="date" id="hsdFrom" value="${hsdFrom}" max="${hsdTo}"></label><label class="xd">đến <input type="date" id="hsdTo" value="${hsdTo}" min="${hsdFrom}"></label>`:''}<label class="xc"><input type="checkbox" id="hsdOpenOnly" ${hsdOpen?'checked':''}>Chỉ hàng đã mở bao bì</label><span class="xn">· ${n} sản phẩm</span><button type="button" class="xbtn" id="hsdExport"${n?'':' disabled'} title="Tải toàn bộ ${n} sản phẩm đang lọc về file Excel"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Xuất Excel</button></div>`};
+const leftBadge=n=>n<0?`<span class="st c">Đã hết hạn</span>`:`<span class="st ${n<=90?'c':n<=180?'w':'g'}">${n<=90?'⚠ ':''}${n} ngày</span>`;
+// mỗi tab hiện 5 dòng gấp nhất; "Xem thêm" mở thêm 10 dòng, "Thu gọn" về lại 5
+let aN=5;
+const pager=n=>{if(n<=5)return'';const s=Math.min(aN,n),u=ak==='tag'||ak==='std'?'thẻ':'sản phẩm';return `<div class="more"><span>Đang hiện ${s} / ${n} ${u}</span>${s<n?`<button type="button" data-more="1">Xem thêm ${Math.min(10,n-s)}</button>`:''}${s>5?`<button type="button" data-more="0">Thu gọn</button>`:''}</div>`};
+let ak='hsd';
+// tab Tồn kho: lọc theo số ngày lưu kho (tính từ ngày gán thẻ sớm nhất của sản phẩm)
+let tonN=90,tonLast=[];const TON_OPT=[30,60,90,180];
+const tonBar=n=>`<div class="xbar"><span class="xl">Lưu kho từ</span><div class="dd" data-f="ton"><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false"><span class="v">${tonN}</span><span class="u">ngày</span><i>${CHEV}</i></button><ul class="dd-menu" role="listbox">${TON_OPT.map(v=>`<li role="option" tabindex="-1" data-v="${v}" class="${v===tonN?'on':''}" aria-selected="${v===tonN}">${v}<span>ngày</span></li>`).join('')}</ul></div><span class="xn">· ${n} sản phẩm</span><button type="button" class="xbtn" id="tonExport"${n?'':' disabled'} title="Tải toàn bộ ${n} sản phẩm đang lọc về file Excel"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Xuất Excel</button></div>`;
+function drawAlerts(P,TT){
+ const img=r=>r[12]?`<img src="${e(r[12])}" alt="">`:'<img alt="">';
+ // tên sản phẩm + đuôi EPC (6 ký tự cuối, thẻ đang trong kho đứng trước); rê chuột để xem EPC đầy đủ của mọi thẻ
+ const tg=r=>TT.filter(x=>x.r===r);
+ const nm=(r,tags)=>{const t=[...tags].sort((a,b)=>(a.st!=='Trong kho')-(b.st!=='Trong kho')),f=t[0];
+  return `<div class="pn">${img(r)}<div class="pt"><span>${e(r[3])}</span>${f?`<small class="epc" title="${t.map(x=>x.epc+' · '+x.st).join('&#10;')}">EPC …${f.epc.slice(-6)}${t.length>1?` · +${t.length-1} thẻ`:''}</small>`:''}</div></div>`};let h='';
+ if(ak==='hsd'){const L=P.map(r=>[r,exp(r)]).filter(x=>x[1].d&&inHsd(x[1].d)&&(!hsdOpen||x[0][21])).sort((a,b)=>a[1].d-b[1].d);hsdLast=L;
+  h=hsdBar(L.length)+(L.length?`<table><tr><th>Sản phẩm</th><th>Kho</th><th>PIC chính</th><th>Ngày mở</th><th>Hạn dùng</th><th>Còn lại</th></tr>${L.slice(0,aN).map(([r,x])=>`<tr class="rw" tabindex="0" title="Xem chi tiết" data-i="${D.indexOf(r)}"><td>${nm(r,tg(r))}</td><td>${e(r[15])}</td><td>${e(r[15]||'—')}</td><td>${r[21]?r[21]:'<span class="mt">Chưa mở</span>'}</td><td>${fd(x.d)}${x.by==='pao'?`<small class="sub" title="HSD ${r[19]}">theo hạn sau mở ${e(r[22])}</small>`:r[21]&&r[22]?`<small class="sub" title="Mở ${r[21]} + ${e(r[22])} sau HSD nên tính theo HSD">theo HSD trên bao bì</small>`:''}</td><td>${leftBadge(days(x.d))}</td></tr>`).join('')}</table>${pager(L.length)}`:`<p class="empty">Không có sản phẩm ${hsdOpen?'đã mở bao bì ':''}nào hết hạn ${hsdTxt()}.</p>`)}
+ else if(ak==='ton'){// tồn kho = sản phẩm còn thẻ trong kho và đã lưu kho lâu (từ ngày gán thẻ sớm nhất), lâu nhất lên đầu
+  const L=P.map(r=>{const t=TT.filter(x=>x.r===r),ti=t.filter(x=>x.st==='Trong kho'),g=ti.length?new Date(Math.min(...ti.map(x=>x.gd))):null;return[r,ti.length,t.length,g,g?-days(g):0]}).filter(x=>x[1]&&x[4]>=tonN).sort((a,b)=>b[4]-a[4]);tonLast=L;
+  h=tonBar(L.length)+(L.length?`<table><tr><th>Sản phẩm</th><th>PIC chính</th><th>Ngày gán thẻ</th><th>Lưu kho</th><th>Thẻ trong kho</th><th>Hạn dùng còn</th></tr>${L.slice(0,aN).map(([r,n,t,g,s])=>{const x=exp(r).d;return `<tr class="rw" tabindex="0" title="Xem chi tiết" data-i="${D.indexOf(r)}" data-mode="ton"><td>${nm(r,tg(r))}</td><td>${e(r[15]||'—')}</td><td>${fd(g)}</td><td><span class="st ${s>90?'c':s>=60?'w':'n'}">${s} ngày</span></td><td><b>${n}</b> / ${t} thẻ</td><td>${x?leftBadge(days(x)):'—'}</td></tr>`}).join('')}</table>${pager(L.length)}`:`<p class="empty">Không có sản phẩm nào lưu kho từ ${tonN} ngày trở lên.</p>`)}
+ else if(ak==='std'){// hàng xuất studio đã hết giờ live mà chưa về kho, quá hạn lâu nhất lên đầu
+  const S=TT.filter(t=>t.st==='Đang ở studio'),L=S.filter(stLate).sort((a,b)=>a.end-b.end);
+  h=`<div class="xbar"><span class="xl">Đang ở studio <b>${S.length}</b> thẻ · quá hạn trả <b>${L.length}</b></span><a class="xn" href="xuat-studio.html" style="margin-left:auto;color:#5C5A55;text-decoration:none">Xem tất cả ở Xuất studio ›</a></div>`
+   +(L.length?`<table><tr><th>Sản phẩm</th><th>Kho</th><th>Studio</th><th>Phiếu xuất</th><th>Người xuất</th><th>Kết thúc live</th><th>Quá hạn</th></tr>${L.slice(0,aN).map(t=>`<tr class="rw" tabindex="0" title="Xem chi tiết" data-i="${t.i}" data-tag="${t.epc}"><td>${nm(t.r,[t])}</td><td>${e(t.kho)}</td><td class="nw"><b>${e(t.sd)}</b></td><td class="nw"><code>${e(t.px)}</code></td><td class="nw">${e(t.by)}</td><td class="nw">${ft(t.end)}</td><td class="nw"><span class="st c">⚠ ${lateTxt(t)}</span></td></tr>`).join('')}</table>${pager(L.length)}`:'<p class="empty">Không có hàng nào quá hạn trả từ studio.</p>')}
+ else{// thẻ đang ở ngoài kho: thất lạc lên đầu, rồi quá hạn trả, rồi mượn lâu nhất
+  const late=t=>t.due&&TODAY>t.due?days(t.due)*-1:0,rank=t=>t.st==='Thất lạc'?2:late(t)?1:0;
+  const L=TT.filter(t=>t.st==='Đang mượn'||t.st==='Thất lạc').sort((a,b)=>rank(b)-rank(a)||late(b)-late(a)||a.tf-b.tf);
+  h=L.length?`<table><tr><th>Sản phẩm</th><th>Kho</th><th>PIC chính</th><th>Trạng thái</th><th>Mục đích sử dụng</th><th>Ngày ra kho</th><th>Hạn trả</th><th>Đã bao lâu</th></tr>${L.slice(0,aN).map(t=>{const lost=t.st==='Thất lạc',n=-days(t.tf),q=late(t);
+   return `<tr class="rw" tabindex="0" title="Xem chi tiết" data-i="${t.i}" data-tag="${t.epc}"><td>${nm(t.r,[t])}</td><td>${e(t.kho)}</td><td>${e(t.r[15]||'—')}</td><td><span class="st ${lost?'c':'w'}">${lost?'⚠ ':''}${t.st}</span></td><td>${lost?'<span class="mt">—</span>':e(t.md)}</td><td>${fd(t.tf)}</td><td>${t.due?fd(t.due):'<span class="mt">—</span>'}</td><td><span class="st ${lost||q?'c':'n'}">${n} ngày</span></td></tr>`}).join('')}</table>${pager(L.length)}`:'<p style="color:#A19E96">Không có thẻ nào đang mượn hoặc thất lạc.</p>'}
+ document.getElementById('alerts').innerHTML=h}
+// dropdown "Hết hạn trong": mở/đóng, chọn số ngày, đóng khi bấm ra ngoài hoặc Esc
+const ddClose=()=>document.querySelectorAll('.dd.open').forEach(d=>{d.classList.remove('open');d.querySelector('.dd-btn').setAttribute('aria-expanded','false')});
+document.getElementById('alerts').addEventListener('click',ev=>{const b=ev.target.closest('.dd-btn');
+ if(b){const d=b.parentElement,o=!d.classList.contains('open');ddClose();if(o){d.classList.add('open');b.setAttribute('aria-expanded','true');(d.querySelector('li.on')||d.querySelector('li')).focus()}return}
+ const li=ev.target.closest('.dd-menu li');if(!li)return;
+ if(li.closest('.dd[data-f="ton"]')){tonN=+li.dataset.v;aN=5;render();document.querySelector('.dd-btn')?.focus();return}
+ if(li.dataset.v==='range'){hsdMode='range';aN=5;if(!hsdFrom){const t=new Date(TODAY);t.setDate(t.getDate()+hsdN);hsdFrom=iso(TODAY);hsdTo=iso(t)}render();document.getElementById('hsdFrom')?.focus();return}
+ hsdMode='days';hsdN=+li.dataset.v;aN=5;render();document.querySelector('.dd-btn')?.focus()});
+// đổi ngày từ/đến: giữ từ ≤ đến, vẽ lại bảng rồi trả con trỏ về ô vừa sửa
+document.getElementById('alerts').addEventListener('change',ev=>{const id=ev.target.id;
+ if(id==='hsdOpenOnly'){hsdOpen=ev.target.checked;aN=5;render();document.getElementById(id)?.focus();return}
+ if(id!=='hsdFrom'&&id!=='hsdTo')return;
+ if(id==='hsdFrom')hsdFrom=ev.target.value;else hsdTo=ev.target.value;
+ if(hsdFrom&&hsdTo&&hsdFrom>hsdTo){if(id==='hsdFrom')hsdTo=hsdFrom;else hsdFrom=hsdTo}
+ aN=5;render();document.getElementById(id)?.focus()});
+document.getElementById('alerts').addEventListener('keydown',ev=>{const li=ev.target.closest('.dd-menu li');if(!li)return;
+ if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();(ev.key==='ArrowDown'?li.nextElementSibling:li.previousElementSibling)?.focus()}
+ else if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();li.click()}});
+document.addEventListener('click',ev=>{if(!ev.target.closest('.dd'))ddClose()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')ddClose()});
+document.getElementById('alerts').addEventListener('click',ev=>{const m=ev.target.closest('[data-more]');if(!m)return;const more=m.dataset.more==='1';
+ aN=more?aN+10:5;render();
+ if(!more)document.getElementById('alerts').closest('.card').scrollIntoView({block:'nearest'});
+ (document.querySelector('#alerts .more button[data-more="1"]')||document.querySelector('#alerts .more button'))?.focus()});
+document.getElementById('alertTabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;ak=b.dataset.k;aN=5;document.querySelectorAll('#alertTabs button').forEach(x=>x.classList.toggle('on',x===b));render()});
+document.getElementById('kpis').addEventListener('click',ev=>{const a=ev.target.closest('[data-ak]');if(!a)return;ev.preventDefault();
+ ak=a.dataset.ak;aN=5;if(ak==='hsd'){hsdN=90;hsdMode='days';hsdOpen=false}document.querySelectorAll('#alertTabs button').forEach(x=>x.classList.toggle('on',x.dataset.k===ak));render();
+ document.getElementById('alerts').closest('.card').scrollIntoView({behavior:'smooth',block:'start'})});
+function drawFeed(TT){
+ const pick=TT.slice(0,40);const A=[];
+ A.push(['','▦','Quét 5 thẻ mới bằng máy cầm tay','Chờ gán thông tin','17:02']);
+ const o=pick.find(t=>t.st==='Đang mượn');if(o)A.push(['g','⇄',`Cho mượn thẻ …${o.epc.slice(-6)}`,`${e(o.r[3]).slice(0,40)}… · Phiên live Studio 2`,'14:05']);
+ pick.slice(0,4).forEach((t,j)=>A.push(['','✓',`Gán thông tin cho thẻ …${t.epc.slice(-6)}`,`${e(t.r[3]).slice(0,40)}… · Kho ${t.kho}`,`${String(11-j).padStart(2,'0')}:${String(10+j*7).padStart(2,'0')}`]));
+ const l=pick.find(t=>t.st==='Thất lạc');if(l)A.push(['r','!',`Không thấy thẻ …${l.epc.slice(-6)} khi kiểm kho`,`Kho ${l.kho} · đánh dấu thất lạc`,'08:30']);
+ const FI={'▦':'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/>','⇄':'<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>','✓':'<path d="M5 12l4 4L19 6"/>','!':'<path d="M12 8v5M12 16h.01"/><circle cx="12" cy="12" r="9"/>'};document.getElementById('feed').innerHTML=A.slice(0,7).map(a=>`<li><span class="ic"><svg viewBox="0 0 24 24">${FI[a[1]]}</svg></span><div>${a[2]}<small>${a[3]}</small></div><time>${a[4]}</time></li>`).join('')}
+// menu tài khoản ở thanh trên cùng
+{const ac=document.getElementById('acct'),bt=ac.querySelector('.acct-btn');
+ const set=o=>{ac.classList.toggle('open',o);bt.setAttribute('aria-expanded',o)};
+ bt.addEventListener('click',()=>{const o=!ac.classList.contains('open');set(o);if(o)ac.querySelector('.acct-menu a').focus()});
+ document.addEventListener('click',ev=>{if(!ev.target.closest('#acct'))set(false)});
+ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&ac.classList.contains('open')){set(false);bt.focus()}})}
+const tip=document.getElementById('tip');
+document.addEventListener('mousemove',ev=>{const i=ev.target.closest('[data-t]');if(!i){tip.style.display='none';return}tip.textContent=i.getAttribute('data-t');tip.style.display='block';tip.style.left=(ev.clientX+12)+'px';tip.style.top=(ev.clientY-30)+'px'});
+// ngăn chi tiết: bấm một dòng trong "Cần chú ý" để xem sản phẩm, hạn dùng và toàn bộ thẻ RFID
+document.body.insertAdjacentHTML('beforeend','<div class="dw-bg" id="dwBg" hidden></div><div class="dw" id="dw" role="dialog" aria-modal="true" aria-labelledby="dwT" hidden></div>');
+{const dw=document.getElementById('dw'),bg=document.getElementById('dwBg');let back=null;
+ const COPY='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+ // ngăn dạng thẻ: mở từ tab "Thẻ đang mượn / thất lạc", tập trung vào thẻ vừa bấm
+ const PH={'KOC-Thu Trang':'0372 131 343','KOL-Vy':'0901 234 567','Host-Bảo Ngọc':'0987 654 321','Team Social':'0909 000 111'};
+ const kv=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
+ // hạn dùng 1 dòng; hàng đã mở bao bì thì kèm lý do và HSD / ngày mở / hạn sau mở / tình trạng
+ const expBlock=r=>{const x=exp(r),m=parseInt(r[22]),line=`<div class="dw-exp1">${x.d?`${fd(x.d)} ${leftBadge(days(x.d))}`:'—'}</div>`;if(!r[21])return line;
+  let pao=null;if(m){pao=pd(r[21]);pao.setMonth(pao.getMonth()+m)}
+  return line+`<p class="dw-why">${!m?'Chưa có thời hạn sau mở nên tính theo HSD trên bao bì.':x.by==='pao'?'Hạn sau mở đến trước HSD nên tính theo hạn sau mở.':`Hạn sau mở (${fd(pao)}) sau HSD nên tính theo HSD trên bao bì.`}</p><dl class="dw-l">${kv('HSD trên bao bì',e(r[19]||'—'))+kv('Ngày mở bao bì',e(r[21]))+kv('Hạn sau mở',r[22]?e(r[22])+(pao?` · đến ${fd(pao)}`:''):'—')+kv('Tình trạng',e(r[20]||'—'))}</dl>`};
+ // ngăn dạng thẻ đang ở studio: mở từ tab "Quá hạn trả studio"
+ const stdView=(r,t,tags)=>{const q=stLate(t),others=tags.filter(o=>o!==t);
+  const hist=[...(q?[['c','Quá hạn trả studio',`Live kết thúc ${ft(t.end)}, chưa về kho`,t.end]]:[]),['w','Xuất studio',`${e(t.sd)} · phiếu ${e(t.px)} · ${e(t.by)}`,t.tf],['','Gán thẻ',`Kho ${e(t.kho)}`,t.gd]];
+  return `<header class="dw-h">${r[12]?`<img src="${e(r[12])}" alt="">`:'<img alt="">'}<div><h2 id="dwT">${e(r[3])}</h2><p class="dw-bk" title="Mã BK">${e(r[2]||'—')}</p></div><button type="button" class="dw-x" aria-label="Đóng">✕</button></header>
+  <div class="dw-b">
+   <section><h3>Thẻ này</h3><div class="dw-me"><div class="dw-e"><code>${t.epc}</code><button type="button" class="dw-c" data-copy="${t.epc}" aria-label="Sao chép mã EPC" title="Sao chép mã EPC">${COPY}</button></div><span class="st ${q?'c':'n'}">${q?'⚠ ':''}${t.st}</span>
+    <dl class="dw-l">${kv('Studio',`<b>${e(t.sd)}</b>`)+kv('Phiếu xuất',`<code>${e(t.px)}</code>`)+kv('Người xuất',e(t.by))+kv('Ra kho',ft(t.tf))+kv('Kết thúc live',ft(t.end))+(q?kv('Quá hạn trả',`<span class="st c">${lateTxt(t)}</span>`):'')}</dl></div></section>
+   <section><h3>Lịch sử thẻ</h3><ol class="dw-tl">${hist.map(([c,a,b,d])=>`<li class="${c}"><b>${a}</b><time>${fd(d)}</time><small>${b}</small></li>`).join('')}</ol></section>
+   ${others.length?`<section><h3>Thẻ khác của sản phẩm <span>${others.length}</span></h3><ul class="dw-o">${others.map(o=>`<li><code>…${o.epc.slice(-6)}</code><span class="st ${stc(o.st)}">${o.st}</span><span>${o.st==='Trong kho'?'vị trí '+e(r[18]||'—'):o.sd?e(o.sd):o.bw?e(o.bw):''}</span></li>`).join('')}</ul></section>`:''}
+   <section><h3>Hạn dùng</h3>${expBlock(r)}</section>
+  </div>
+  <footer class="dw-f dw-act"><a href="xuat-studio.html" style="margin-right:auto">Mở trang Xuất studio ›</a><button type="button" data-act="Đã nhắc ${e(t.by)} mang hàng về kho">Nhắc mang về</button><p class="dw-toast" role="status" aria-live="polite"></p></footer>`};
+ const tagView=(r,t,tags)=>{const lost=t.st==='Thất lạc',n=-days(t.tf),q=t.due&&TODAY>t.due?-days(t.due):0,x=exp(r).d,pos=`Kho ${e(t.kho)} · vị trí ${e(r[18]||'—')}`;
+  const mk=new Date(t.tf);mk.setDate(mk.getDate()+3);if(mk>TODAY)mk.setTime(TODAY.getTime());
+  const hist=lost?[['c','Đánh dấu thất lạc',`Không quét thấy khi kiểm kho ${e(t.kho)}`,mk],['','Quét thấy lần cuối',pos,t.tf]]
+   :[...(q?[['c','Quá hạn trả',`Hạn trả ${fd(t.due)}`,t.due]]:[]),['w','Cho mượn',`${e(t.bw)} · ${e(t.md)}`,t.tf]];
+  hist.push(['','Gán thẻ',`Kho ${e(t.kho)}`,t.gd]);
+  const others=tags.filter(o=>o!==t);
+  return `<header class="dw-h">${r[12]?`<img src="${e(r[12])}" alt="">`:'<img alt="">'}<div><h2 id="dwT">${e(r[3])}</h2><p class="dw-bk" title="Mã BK">${e(r[2]||'—')}</p></div><button type="button" class="dw-x" aria-label="Đóng">✕</button></header>
+  <div class="dw-b">
+   <section><h3>Thẻ này</h3><div class="dw-me"><div class="dw-e"><code>${t.epc}</code><button type="button" class="dw-c" data-copy="${t.epc}" aria-label="Sao chép mã EPC" title="Sao chép mã EPC">${COPY}</button></div><span class="st ${lost?'c':'w'}">${lost?'⚠ ':''}${t.st}</span>
+    <dl class="dw-l">${lost?kv('Quét thấy lần cuối',fd(t.tf))+kv('Ở đâu',pos)+kv('Quét bởi',`Máy cầm tay · ${e(r[16]||'—')}`)+kv('Đã mất',`<span class="st c">${n} ngày</span>`)
+     :kv('Người mượn',`<b>${e(t.bw)}</b>${PH[t.bw]?` · ${PH[t.bw]}`:''}`)+kv('Mục đích sử dụng',e(t.md))+kv('Ngày ra kho',fd(t.tf))+kv('Hạn trả',fd(t.due))+kv('Đã bao lâu',`<span class="st ${q?'c':'n'}">${n} ngày</span>`)}</dl></div></section>
+   <section><h3>Lịch sử thẻ</h3><ol class="dw-tl">${hist.map(([c,a,b,d])=>`<li class="${c}"><b>${a}</b><time>${fd(d)}</time><small>${b}</small></li>`).join('')}</ol></section>
+   ${others.length?`<section><h3>Thẻ khác của sản phẩm <span>${others.length}</span></h3><ul class="dw-o">${others.map(o=>`<li><code>…${o.epc.slice(-6)}</code><span class="st ${stc(o.st)}">${o.st}</span><span>${o.st==='Trong kho'?'vị trí '+e(r[18]||'—'):o.sd?e(o.sd):o.bw?e(o.bw):''}</span></li>`).join('')}</ul></section>`:''}
+   <section><h3>Hạn dùng</h3>${expBlock(r)}</section>
+  </div>
+  <footer class="dw-f dw-act">${lost?`<button type="button" class="p" data-act="Đã đánh dấu tìm thấy thẻ …${t.epc.slice(-6)}">Đánh dấu đã tìm thấy</button>`
+   :`<button type="button" data-act="Đã gửi nhắc trả cho ${e(t.bw)}">Nhắc trả</button><button type="button" class="p" data-act="Đã đánh dấu trả thẻ …${t.epc.slice(-6)}">Đánh dấu đã trả</button>`}<p class="dw-toast" role="status" aria-live="polite"></p></footer>`};
+ // ngăn dạng lưu kho: mở từ tab "Tồn kho" — món này nằm bao lâu, đã ai dùng chưa, nên làm gì
+ const tonView=(r,tags)=>{const inn=tags.filter(t=>t.st==='Trong kho').sort((a,b)=>a.gd-b.gd),g=new Date((inn[0]||tags[0]).gd),s=-days(g),x=exp(r).d,old=inn.filter(t=>-days(t.gd)>=tonN).length;
+  const ever=tags.filter(t=>t.tf),last=ever.length?new Date(Math.max(...ever.map(t=>t.tf))):null;
+  return `<header class="dw-h">${r[12]?`<img src="${e(r[12])}" alt="">`:'<img alt="">'}<div><h2 id="dwT">${e(r[3])}</h2><p class="dw-bk" title="Mã BK">${e(r[2]||'—')}</p></div><button type="button" class="dw-x" aria-label="Đóng">✕</button></header>
+  <div class="dw-b">
+   <section><h3>Lưu kho</h3><dl class="dw-l flat">${kv('Lưu kho',`<span class="st ${s>90?'c':s>=60?'w':'n'}">${s} ngày</span>${inn.length>1?'<small class="dw-sm">thẻ lâu nhất</small>':''}`)+kv('Ngày gán thẻ',fd(g))+(inn.length>1?kv('Thẻ tồn',`${old} / ${inn.length} thẻ từ ${tonN} ngày`):'')+kv('Ở đâu',`Kho ${e(r[15])}`)
+    +kv('PIC chính',e(r[15]||'—'))+kv('PIC phụ',e(r[16]||'—'))+kv('Đã được mượn',last?`${ever.length} lần · lần cuối ${fd(last)}`:'<b>Chưa từng</b>')}</dl></section>
+   <section><h3>Thẻ trong kho <span>${inn.length}</span></h3><ul class="dw-o dw-o2">${inn.map((t,k)=>{const d=-days(t.gd);return `<li${k>4?' hidden':''}><code>${t.epc}</code><button type="button" class="dw-c" data-copy="${t.epc}" aria-label="Sao chép mã EPC" title="Sao chép mã EPC">${COPY}</button><span class="gd">gán ${fd(t.gd)}</span><span class="st ${d>90?'c':d>=60?'w':'n'}">${d} ngày</span></li>`}).join('')}</ul>${inn.length>5?`<button type="button" class="dw-more" data-moretags>Xem thêm ${inn.length-5} thẻ</button>`:''}</section>
+   <section><h3>Hạn dùng</h3>${expBlock(r)}</section>
+   ${r[23]?`<section><h3>Ghi chú tình trạng sản phẩm</h3><p class="dw-n">${e(r[23])}</p></section>`:''}
+  </div>
+  <footer class="dw-f dw-act"><button type="button" data-act="Đã thêm vào danh sách gợi ý cho mượn">Gợi ý cho mượn</button><button type="button" class="p" data-act="Đã tạo yêu cầu trả lại shop ${e(r[10])}">Trả lại shop</button><p class="dw-toast" role="status" aria-live="polite"></p></footer>`};
+ const where=t=>t.st==='Trong kho'?`Kho ${e(t.kho)} · vị trí ${e(t.r[18]||'—')}`:t.st==='Đang mượn'?`<b title="Người mượn">${e(t.bw)}</b>`:t.st==='Đang ở studio'?`<b>${e(t.sd)}</b> · phiếu ${e(t.px)}`:'Không quét thấy ở lần kiểm kho gần nhất';
+ const open=(i,epc,mode)=>{const r=D[i],x=exp(r),n=x.d?days(x.d):null,m=parseInt(r[22]);
+  const tags=T.filter(t=>t.i===i).sort((a,b)=>(a.st!=='Trong kho')-(b.st!=='Trong kho'));
+  let pao=null;if(r[21]&&m){pao=pd(r[21]);pao.setMonth(pao.getMonth()+m)}
+  const why=!r[21]?'Chưa mở bao bì nên tính theo HSD trên bao bì.':!m?'Chưa có thời hạn sau mở nên tính theo HSD trên bao bì.'
+   :x.by==='pao'?'Hạn sau mở đến trước HSD nên tính theo hạn sau mở.':`Hạn sau mở (${fd(pao)}) sau HSD nên tính theo HSD trên bao bì.`;
+  const me=epc&&tags.find(t=>t.epc===epc);
+  dw.innerHTML=me&&me.st!=='Trong kho'?(me.st==='Đang ở studio'?stdView:tagView)(r,me,tags):mode==='ton'?tonView(r,tags):`<header class="dw-h">${r[12]?`<img src="${e(r[12])}" alt="">`:'<img alt="">'}<div><h2 id="dwT">${e(r[3])}</h2><p class="dw-bk" title="Mã BK">${e(r[2]||'—')}</p></div><button type="button" class="dw-x" aria-label="Đóng">✕</button></header>
+  <div class="dw-b">
+   <section><h3>Ở đâu</h3><dl class="dw-g"><div><dt>Kho</dt><dd>${e(r[15])}</dd></div><div><dt>PIC chính</dt><dd>${e(r[15]||'—')}</dd></div></dl></section>
+   <section><h3>Hạn dùng</h3><div class="dw-exp"><b>${x.d?fd(x.d):'—'}</b>${n!==null?leftBadge(n):''}</div><p class="dw-why">${why}</p>
+    <dl class="dw-l"><div><dt>HSD trên bao bì</dt><dd>${e(r[19]||'—')}</dd></div><div><dt>Ngày mở bao bì</dt><dd>${r[21]?e(r[21]):'<span class="mt">Chưa mở</span>'}</dd></div><div><dt>Hạn sau mở</dt><dd>${r[22]?e(r[22])+(pao?` · đến ${fd(pao)}`:''):'—'}</dd></div><div><dt>Tình trạng</dt><dd>${e(r[20]||'Còn nguyên')}</dd></div></dl></section>
+   <section><h3>Thẻ RFID <span>${tags.length}</span></h3><ul class="dw-t">${tags.map(t=>`<li class="${t.epc===epc?'hi':''}"><div class="dw-e"><code>${t.epc}</code><button type="button" class="dw-c" data-copy="${t.epc}" aria-label="Sao chép mã EPC" title="Sao chép mã EPC">${COPY}</button></div><div class="dw-s"><span class="st ${stc(t.st)}">${t.st==='Thất lạc'?'⚠ ':''}${t.st}</span><small>${where(t)} · gán ${fd(t.gd)}</small></div></li>`).join('')}</ul></section>
+   ${r[23]?`<section><h3>Ghi chú tình trạng sản phẩm</h3><p class="dw-n">${e(r[23])}</p></section>`:''}
+  </div>
+  <footer class="dw-f"><a href="san-pham-chi-tiet.html?shop=${encodeURIComponent(r[0])}">Xem sản phẩm của shop ›</a></footer>`;
+  back=i;bg.hidden=dw.hidden=false;void dw.offsetWidth;dw.classList.add('on');bg.classList.add('on');dw.querySelector('.dw-x').focus()};
+ const close=()=>{if(dw.hidden)return;dw.classList.remove('on');bg.classList.remove('on');dw.hidden=bg.hidden=true;document.querySelector(`#alerts tr.rw[data-i="${back}"]`)?.focus()};
+ const al=document.getElementById('alerts');
+ al.addEventListener('click',ev=>{const tr=ev.target.closest('tr.rw');if(tr)open(+tr.dataset.i,tr.dataset.tag,tr.dataset.mode)});
+ al.addEventListener('keydown',ev=>{const tr=ev.target.closest('tr.rw');if(tr&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();open(+tr.dataset.i,tr.dataset.tag,tr.dataset.mode)}});
+ bg.addEventListener('click',close);
+ dw.addEventListener('click',ev=>{if(ev.target.closest('.dw-x'))return close();
+  if(ev.target.closest('[data-moretags]')){dw.querySelectorAll('.dw-o2 li[hidden]').forEach(l=>l.hidden=false);ev.target.closest('[data-moretags]').remove();return}
+  const ac=ev.target.closest('[data-act]');if(ac){const tt=dw.querySelector('.dw-toast');tt.textContent=ac.dataset.act+' (bản mẫu, chưa lưu dữ liệu).';tt.classList.add('on');clearTimeout(tt._t);tt._t=setTimeout(()=>tt.classList.remove('on'),2600);return}const c=ev.target.closest('[data-copy]');if(!c)return;
+  navigator.clipboard?.writeText(c.dataset.copy);c.classList.add('ok');c.setAttribute('aria-label','Đã sao chép');
+  setTimeout(()=>{c.classList.remove('ok');c.setAttribute('aria-label','Sao chép mã EPC')},1400)});
+ document.addEventListener('keydown',ev=>{if(dw.hidden)return;if(ev.key==='Escape'){close();return}
+  if(ev.key==='Tab'){const f=[...dw.querySelectorAll('button,a')],a=f[0],z=f[f.length-1];
+   if(ev.shiftKey&&document.activeElement===a){ev.preventDefault();z.focus()}else if(!ev.shiftKey&&document.activeElement===z){ev.preventDefault();a.focus()}}})}
+// nút "Xuất Excel": tải toàn bộ danh sách đang lọc ở tab Sắp hết hạn (không chỉ 5 dòng đang hiện)
+const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function exportHsd(){const L=hsdLast;if(!L.length)return;
+ const sc=cur==='ALL'?'Cả 3 kho':'Kho '+cur,rng=hsdTxt(),today=fd(TODAY);
+ const rows=L.map(([r,x])=>{const tg=T.filter(t=>t.r===r).sort((a,b)=>(a.st!=='Trong kho')-(b.st!=='Trong kho')),n=days(x.d);
+  return [r[2]||'',r[3],String(r[0]),String(r[1]),r[10],r[15],r[16]||'',r[18]||'',pd(r[19]),r[21]?pd(r[21]):'Chưa mở',r[22]||'',x.d,n,tg.length,tg.map(t=>t.epc).join('\n'),r[23]||'']});
+ xlsxDownload(`het-han-${slug(rng)}${hsdOpen?'_da-mo-bao-bi':''}_${slug(sc)}_${today.replace(/\//g,'-')}.xlsx`,{sheet:'Sắp hết hạn',
+  title:`Sản phẩm hết hạn ${rng}${hsdOpen?' · chỉ hàng đã mở bao bì':''} · ${sc} · xuất ngày ${today} · ${L.length} sản phẩm`,
+  head:['Mã BK','Tên sản phẩm','Shop ID','Item ID','Shop','PIC chính','PIC phụ','Vị trí','HSD trên bao bì','Ngày mở bao bì','Hạn sau mở','Hạn dùng thực tế','Còn lại (ngày)','Số thẻ','Mã EPC','Ghi chú tình trạng sản phẩm'],
+  rows,widths:[38,50,12,14,26,11,10,8,15,15,11,16,14,8,28,70]})}
+function exportTon(){const L=tonLast;if(!L.length)return;
+ const sc=cur==='ALL'?'Cả 3 kho':'Kho '+cur,today=fd(TODAY);
+ const rows=L.map(([r,n,t,g,s])=>{const x=exp(r).d,tg=T.filter(q=>q.r===r).sort((a,b)=>(a.st!=='Trong kho')-(b.st!=='Trong kho')||a.gd-b.gd);
+  return [r[2]||'',r[3],String(r[0]),String(r[1]),r[10],r[15],r[16]||'',g,s,`${n} / ${t}`,x||'',x?days(x):'',tg.map(q=>q.st==='Trong kho'?`${q.epc} · ${-days(q.gd)} ngày`:`${q.epc} · ${q.st}`).join('\n'),r[23]||'']});
+ xlsxDownload(`luu-kho-tu-${tonN}-ngay_${slug(sc)}_${today.replace(/\//g,'-')}.xlsx`,{sheet:'Tồn kho',
+  title:`Sản phẩm lưu kho từ ${tonN} ngày trở lên · ${sc} · xuất ngày ${today} · ${L.length} sản phẩm`,
+  head:['Mã BK','Tên sản phẩm','Shop ID','Item ID','Shop','PIC chính','PIC phụ','Ngày gán thẻ','Lưu kho (ngày)','Thẻ trong kho','Hạn dùng thực tế','Còn lại (ngày)','Mã EPC','Ghi chú tình trạng sản phẩm'],
+  rows,widths:[38,50,12,14,26,11,10,14,14,13,16,14,28,70]})}
+document.getElementById('alerts').addEventListener('click',ev=>{if(ev.target.closest('#hsdExport'))exportHsd();if(ev.target.closest('#tonExport'))exportTon()});
+render();addEventListener('resize',render);
+</script>
+</body>
+</html>

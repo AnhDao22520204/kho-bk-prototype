@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SampleFlow – Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--side:#1C1D21;--yel:#F5C400;--stage:#F1EFEA;--frame:#fff;--fbar:#F7F6F2;--fline:#E7E4DD;--ink:#1F2937;--mut:#6B7280}
+body.dark{--stage:#0E0F11;--frame:#1C1D21;--fbar:#25262B;--fline:#2E3036;--ink:#E5E7EB;--mut:#9CA3AF}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:'Roboto',sans-serif;font-size:13px;color:var(--ink);background:var(--stage);display:flex;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+
+/* ---------- sidebar ---------- */
+aside{width:300px;flex:none;background:var(--side);color:#fff;display:flex;flex-direction:column;height:100vh}
+.head{padding:20px 20px 16px;border-bottom:1px solid rgba(255,255,255,.07)}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:11px;background:var(--yel);display:grid;place-items:center;color:#000;flex:none}
+.brand b{display:block;font-size:15px}
+.brand small{display:block;color:rgba(255,255,255,.5);font-size:11.5px;margin-top:2px}
+.desc{margin:14px 0 14px;color:rgba(255,255,255,.62);font-size:12px;line-height:1.6}
+.ctl{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:rgba(255,255,255,.07);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;color:rgba(255,255,255,.7);padding:6px 12px;border-radius:999px;font-size:12px}
+.seg button.on{background:#fff;color:#000;font-weight:500}
+.reset{border:1px solid rgba(255,255,255,.14);background:none;color:rgba(255,255,255,.8);border-radius:999px;padding:6px 12px;font-size:12px}
+.reset:hover{border-color:rgba(255,255,255,.35);color:#fff}
+.find{margin-top:12px;position:relative}
+.find input{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:9px 12px 9px 32px;color:#fff;font:inherit;font-size:12.5px;outline:none}
+.find input:focus{border-color:var(--yel)}
+.find svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:rgba(255,255,255,.45);fill:none;stroke-width:2}
+nav{flex:1;overflow:auto;padding:6px 12px 20px}
+nav::-webkit-scrollbar{width:8px}nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px}
+.grp{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.42);font-weight:500;padding:16px 10px 6px}
+nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;color:rgba(255,255,255,.86);text-decoration:none;font-size:13px;line-height:1.3}
+nav a:hover{background:rgba(255,255,255,.06)}
+nav a.on{background:var(--yel);color:#000;font-weight:700}
+nav a .n{margin-left:auto;font-size:11px;color:rgba(255,255,255,.4);font-weight:400}
+nav a.on .n{color:rgba(0,0,0,.55)}
+nav .none{padding:18px 10px;color:rgba(255,255,255,.45);font-size:12px}
+.foot{padding:12px 20px;border-top:1px solid rgba(255,255,255,.07);color:rgba(255,255,255,.4);font-size:11px;display:flex;gap:6px;align-items:center}
+kbd{font:inherit;font-size:10.5px;background:rgba(255,255,255,.09);border-radius:4px;padding:1px 5px;color:rgba(255,255,255,.7)}
+
+/* ---------- vùng xem ---------- */
+main{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh}
+.tb{display:flex;align-items:center;gap:14px;padding:16px 28px 0;flex-wrap:wrap}
+.tb h2{margin:0;font-size:17px;font-weight:700}
+.tb .st{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:12px}.tb .st[hidden]{display:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--fline);background:var(--frame);color:var(--ink);border-radius:999px;padding:6px 13px;font-size:12px}
+.chips button:hover{border-color:var(--yel)}
+.chips button.on{background:var(--side);border-color:var(--side);color:#fff;font-weight:500}
+body.dark .chips button.on{background:var(--yel);border-color:var(--yel);color:#000}
+.tb .r{margin-left:auto;display:flex;gap:8px}
+.tb .r a,.tb .r button{border:1px solid var(--fline);background:var(--frame);color:var(--ink);border-radius:999px;padding:6px 13px;font-size:12px;text-decoration:none;white-space:nowrap}
+.tb .r a:hover,.tb .r button:hover{border-color:var(--yel)}
+.note{padding:6px 28px 0;color:var(--mut);font-size:12px;min-height:18px}
+.stage{flex:1;min-height:0;padding:14px 28px 24px;display:flex;justify-content:center}
+.win{width:100%;height:100%;background:var(--frame);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 18px 50px -18px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--fline)}
+.wbar{flex:none;display:flex;align-items:center;gap:14px;padding:10px 14px;background:var(--fbar);border-bottom:1px solid var(--fline)}
+.dots{display:flex;gap:6px}.dots i{width:11px;height:11px;border-radius:50%;background:#E6E3DC}
+body.dark .dots i{background:#3A3C42}
+.url{flex:1;max-width:560px;margin:0 auto;background:var(--frame);border:1px solid var(--fline);border-radius:8px;padding:5px 12px;color:var(--mut);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.wbar .sc{font-size:11px;color:var(--mut);min-width:40px;text-align:right}
+.view{flex:1;min-height:0;position:relative;overflow:hidden;background:#fff}
+.view iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fff}
+body.mview .win{max-width:400px}body.mview .url{display:none}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#9CA3AF;font-size:12px;background:#fff;pointer-events:none;transition:opacity .2s}
+.load.off{opacity:0}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1C1D21;color:#fff;padding:10px 16px;border-radius:10px;font-size:12.5px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:9}
+</style>
+</head>
+<body>
+<aside>
+ <div class="head">
+  <div class="brand"><div class="logo"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9zm5-4.5A1.5 1.5 0 1 0 8 10.5 1.5 1.5 0 0 0 8 7.5z"/></svg></div>
+   <div><b>SampleFlow</b><small id="cnt">Prototype</small></div></div>
+  <div class="desc">Bản HTML tương tác của hệ thống quản lý kho mẫu BeyondK (thẻ RFID). Bấm vào tên màn hình bên dưới để xem, các nút trong màn hình vẫn bấm được.</div>
+  <div class="ctl">
+   <div class="seg" id="theme"><button data-t="light">☀ Sáng</button><button data-t="dark">☾ Tối</button></div>
+   <button class="reset" id="reset" title="Xoá dữ liệu đã thao tác (thẻ đã gán, phiếu xuất…), quay về dữ liệu mẫu">↺ Đặt lại dữ liệu</button>
+  </div>
+  <div class="find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Tìm màn hình…"></div>
+ </div>
+ <nav id="nav"></nav>
+ <div class="foot"><kbd>↑</kbd><kbd>↓</kbd> chuyển màn hình · <kbd>←</kbd><kbd>→</kbd> đổi trạng thái</div>
+</aside>
+
+<main>
+ <div class="tb">
+  <h2 id="ttl"></h2>
+  <div class="st" id="stw"><span>Trạng thái:</span><div class="chips" id="chips"></div></div>
+  <div class="r"><button id="reload" title="Tải lại màn hình">⟳ Tải lại</button><a id="open" target="_blank" rel="noopener">Mở tab mới ↗</a></div>
+ </div>
+ <div class="note" id="note"></div>
+ <div class="stage"><div class="win">
+  <div class="wbar"><div class="dots"><i></i><i></i><i></i></div><div class="url" id="url"></div><div class="sc" id="sc"></div></div>
+  <div class="view" id="view"><iframe id="fr" title="Màn hình prototype"></iframe><div class="load" id="load">Đang tải…</div></div>
+ </div></div>
+</main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+// Danh sách màn hình: [id, tên, ghi chú, [[trạng thái, url], …]]
+const EPC_NEW='E2003412000000000000A901';
+const G=[
+ ['Đăng nhập',[
+  ['login','Đăng nhập','Chọn kho sau khi đăng nhập: quản kho chỉ thấy hàng của kho mình.',[['Mặc định','dang-nhap.html']]]]],
+ ['Tổng quan',[
+  ['tq','Tổng quan · cả 3 kho','Quản kho chung xem số liệu cả 3 kho.',[['Mặc định','tong-quan.html']]],
+  ['tql','Tổng quan · kho LUCKY','Thủ kho một kho chỉ thấy số liệu kho mình.',[['Mặc định','tong-quan-lucky.html']]]]],
+ ['Danh mục',[
+  ['brand','Brand','',[['Danh sách','brand.html']]],
+  ['sp','Sản phẩm','Lọc theo tình trạng, brand, ngành, nhãn, thông tin còn thiếu, hạn dùng.',[['Danh sách','san-pham-chi-tiet.html'],['Chi tiết sản phẩm','san-pham-chi-tiet.html#sp0'],['Thêm sản phẩm','san-pham-chi-tiet.html#them']]],
+  ['cho','Chờ chọn sản phẩm','Thẻ đã quét nhưng chưa biết gán cho sản phẩm nào.',[['Mặc định','cho-chon-san-pham.html']]]]],
+ ['Nhập kho · thẻ RFID',[
+  ['rfid','Thẻ đã nhập kho','Quét thẻ bằng máy cầm tay sẽ mở ngay form gán thông tin.',[['Danh sách','the-rfid-chi-tiet.html'],['Chi tiết thẻ','the-rfid-chi-tiet.html#the0']]],
+  ['gan','Gán thông tin thẻ · web','Quét thẻ bằng máy cầm tay mở thẳng form (không còn bước danh sách thẻ vừa quét): tìm sản phẩm trong deal list, nhập ngày + giờ nhận, rồi Lưu.',[['Vừa quét 1 thẻ','form-gan-the-rfid.html?epc='+EPC_NEW],['Nhiều thẻ','form-gan-the-rfid.html?tags=0,1,2']]],
+  ['ganm','Gắn thẻ · mobile','Bản điện thoại, giống app máy quét. Không có tab bar (giữ Hủy / Lưu ở đáy). Menu ☰ chia nhóm: Kho mẫu (Gắn thẻ, Sản phẩm, Tra thẻ) · Xuất & mượn (Xuất studio, Khoản mượn, Vận chuyển) · Máy quét (Quét vào trang web, Bàn phím Bluetooth) · Cài đặt, Công cụ. Trên màn: dòng Tự lưu nháp gọn (trạng thái lưu + công tắc), Đọc thẻ (liên tục / từng thẻ) / Gửi, danh sách thẻ đã đọc (thẻ đã gắn SP bị đọc dính hiện màu cam, nút ⌫ bỏ hết các thẻ đó, Gửi chỉ đếm thẻ mới), khung Sản phẩm thu gọn được, Hủy / Lưu ở đáy. Chữ và khung gọn cho màn nhỏ.',[['Chưa đọc thẻ','form-gan-the-rfid-mobile.html','m'],['Vừa quét 1 thẻ','form-gan-the-rfid-mobile.html?epc='+EPC_NEW,'m']]],
+  ['tram','Tra thẻ · mobile','Quét thẻ để xem thẻ đang ở đâu: trạng thái (Trong kho / Đang ở studio / Đang cho mượn / Đã trả brand / Chưa gắn SP), vị trí hiện tại, lịch sử, danh sách đã tra. Có tab bar dưới đáy: Gắn thẻ · Xuất studio · [nút quét tròn nổi ở giữa = Tra thẻ, bấm để đọc thẻ] · Khoản mượn · Thêm (mở menu ☰). Màn nhập liệu như Gắn thẻ ẩn tab bar để giữ Hủy / Lưu.',[['Chưa quét','tra-the-mobile.html','m'],['Đã tra 3 thẻ','tra-the-mobile.html?scan=3','m'],['Thẻ chưa gắn SP','tra-the-mobile.html?scan=4','m']]],
+  ['nt','Nhập hàng không thẻ','Hàng không gắn thẻ RFID: nhập theo số lượng.',[['Web','form-gan-the-rfid.html?mode=nt'],['Mobile','form-gan-the-rfid-mobile.html?mode=nt','m']]]]],
+ ['Xuất studio',[
+  ['px','Danh sách phiếu xuất','Phiếu đang ở studio, quá hạn, đã mang về, thất lạc.',[['Mặc định','xuat-studio.html']]],
+  ['pxn','Tạo phiếu xuất','Chọn studio, soạn hàng theo deal list (nếu có); quét thẻ hoặc bấm chip EPC.',[['Mặc định','xuat-studio.html#new']]],
+  ['pxd','Đối chiếu sau live','Quét nhận hàng về, xem món chưa về, trả brand thẳng, chốt phiên.',[['Quá hạn','xuat-studio.html#px=PX-0212-01'],['Đang ở studio','xuat-studio.html#px=PX-0312-01'],['Thất lạc','xuat-studio.html#px=PX-3011-01']]]]],
+ ['Của tôi',[
+  ['dv','Đơn vị của tôi','',[['Danh sách','don-vi-cua-toi.html'],['Chi tiết đơn vị','don-vi-cua-toi.html#u0']]]]],
+ ['Super Admin · thiết lập',[
+  ['ad','Tổng quan admin','',[['Mặc định','admin.html#']]],
+  ['adk','Kho & studio','',[['Mặc định','admin.html#kho']]],
+  ['adu','Tài khoản','',[['Mặc định','admin.html#users']]],
+  ['adc','Danh mục','',[['Mặc định','admin.html#cats']]],
+  ['adg','Cấu hình','Cảnh báo cận date, thời gian lưu kho, giới hạn KOL mượn.',[['Mặc định','admin.html#config']]]]],
+ ['Super Admin · mỗi phiên live',[
+  ['adi','Nhập file deal list','',[['Mặc định','admin.html#imports']]],
+  ['ads','Shop & PIC','',[['Mặc định','admin.html#shops']]],
+  ['adp','Sản phẩm','',[['Mặc định','admin.html#products']]],
+  ['adb','Thương hiệu','',[['Mặc định','admin.html#brands']]]]],
+ ['Super Admin · theo dõi',[
+  ['adl','Tra cứu hàng','',[['Mặc định','admin.html#lookup']]],
+  ['adn','Nhật ký','',[['Mặc định','admin.html#logs']]]]],
+ ['Tài liệu',[
+  ['demo','Danh sách demo','Các trường hợp cần demo theo 5 flow.',[['Mặc định','demo-cac-truong-hop.html']]]]]
+];
+const S=G.flatMap(([g,items])=>items.map(x=>({g,id:x[0],name:x[1],note:x[2],st:x[3]})));
+const $=id=>document.getElementById(id);
+const fr=$('fr');
+let cur=S[0],si=0,q='';
+$('cnt').textContent='Prototype · '+S.length+' màn hình';
+
+function drawNav(){
+ const k=q.trim().toLowerCase();
+ const html=G.map(([g])=>{
+  const it=S.filter(s=>s.g===g&&(!k||(s.name+' '+g).toLowerCase().includes(k)));
+  if(!it.length)return '';
+  return `<div class="grp">${g}</div>`+it.map(s=>`<a href="#/${s.id}" class="${s===cur?'on':''}">${s.name}<span class="n">${s.st.length}</span></a>`).join('');
+ }).join('');
+ $('nav').innerHTML=html||'<div class="none">Không có màn hình nào khớp.</div>';
+}
+function drawTop(){
+ $('ttl').textContent=cur.name;
+ $('chips').innerHTML=cur.st.map((x,i)=>`<button data-i="${i}" class="${i===si?'on':''}">${x[0]}</button>`).join('');
+ $('stw').hidden=cur.st.length<2;
+ $('note').textContent=cur.note||'';
+}
+// đọc #/id/trạng-thái
+function parse(){
+ const m=location.hash.match(/^#\/([\w-]+)(?:\/(\d+))?/);
+ const s=m&&S.find(x=>x.id===m[1]);
+ return s?[s,Math.min(+(m[2]||0),s.st.length-1)]:[S.find(x=>x.id==='tq'),0];
+}
+let lastSrc='';
+function go(force){
+ [cur,si]=parse();
+ const src=cur.st[si][1];
+ drawNav();drawTop();fit();
+ $('url').textContent='sampleflow.beyondk.vn/'+src;
+ $('open').href=src;
+ if(force||src!==lastSrc){lastSrc=src;$('load').classList.remove('off');
+  // đổi hash trong cùng trang (vd. admin.html#kho → #users) thì không cần tải lại cả trang
+  try{const w=fr.contentWindow,[p,h]=src.split('#');
+   if(!force&&w&&/^(admin|xuat-studio)\.html/.test(p)&&w.location.pathname.endsWith('/'+p.split('?')[0])&&w.location.search===(p.includes('?')?'?'+p.split('?')[1]:'')&&h!==undefined){w.location.hash=h;$('load').classList.add('off');return}
+  }catch(e){}
+  fr.src=src}
+ const a=$('nav').querySelector('a.on');if(a)a.scrollIntoView({block:'nearest'});
+}
+function setRoute(id,i){const h='#/'+id+(i?'/'+i:'');if(location.hash!==h)location.hash=h;else go()}
+
+// màn hình bên trong tự chuyển trang (bấm link trong prototype) → sáng mục tương ứng bên trái
+function syncFromFrame(){
+ let w;try{w=fr.contentWindow;w.location.href}catch(e){return}
+ const rel=w.location.pathname.split('/').pop()+w.location.search+w.location.hash;
+ const norm=u=>u.replace(/#$/,'');
+ let hit=null;
+ S.forEach(s=>s.st.forEach((x,i)=>{if(!hit&&norm(x[1])===norm(rel))hit=[s,i]}));
+ // cùng loại màn hình nhưng khác mã (vd. #px=PX-0312-02, #sp7) → mục có cùng tiền tố hash
+ const key=u=>{const[p,h]=u.split('#');return h?p+'#'+h.replace(/[=\d].*$/,''):null};
+ if(!hit&&key(rel))S.forEach(s=>s.st.forEach((x,i)=>{if(!hit&&key(x[1])===key(rel))hit=[s,i]}));
+ if(!hit){const page=w.location.pathname.split('/').pop()+w.location.search;
+  S.forEach(s=>s.st.forEach((x,i)=>{if(!hit&&x[1].split('#')[0]===page)hit=[s,i]}))}
+ lastSrc=rel;
+ $('url').textContent='sampleflow.beyondk.vn/'+rel;$('open').href=rel;
+ if(hit&&(hit[0]!==cur||hit[1]!==si)){cur=hit[0];si=hit[1];
+  history.replaceState(null,'','#/'+cur.id+(si?'/'+si:''));drawNav();drawTop()}
+}
+fr.addEventListener('load',()=>{$('load').classList.add('off');fit();syncFromFrame();
+ try{fr.contentWindow.addEventListener('hashchange',syncFromFrame)}catch(e){}});
+
+// thu nhỏ màn hình 1440px cho vừa khung; trạng thái đánh dấu 'm' xem ở khung điện thoại 375px
+function fit(){const m=cur.st[si][2]==='m';document.body.classList.toggle('mview',m);const BASE=m?375:1440;const v=$('view'),W=v.clientWidth,H=v.clientHeight,k=Math.min(1,W/BASE);
+ fr.style.width=(W/k)+'px';fr.style.height=(H/k)+'px';fr.style.transform=`scale(${k})`;
+ $('sc').textContent=Math.round(k*100)+'%'}
+addEventListener('resize',fit);
+
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b)setRoute(cur.id,+b.dataset.i)};
+$('q').oninput=e=>{q=e.target.value;drawNav()};
+$('q').onkeydown=e=>{if(e.key==='Enter'){const a=$('nav').querySelector('a');if(a)location.hash=a.getAttribute('href')}};
+$('reload').onclick=()=>go(true);
+addEventListener('hashchange',()=>go());
+
+// phím tắt
+addEventListener('keydown',e=>{
+ if(e.target.closest('input,textarea,select'))return;
+ const vis=S.filter(s=>!q||(s.name+' '+s.g).toLowerCase().includes(q.trim().toLowerCase()));
+ const i=vis.indexOf(cur);
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=vis[(i+(e.key==='ArrowDown'?1:-1)+vis.length)%vis.length];if(n)setRoute(n.id,0)}
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){if(cur.st.length<2)return;e.preventDefault();setRoute(cur.id,(si+(e.key==='ArrowRight'?1:-1)+cur.st.length)%cur.st.length)}
+});
+
+// giao diện sáng / tối của khung xem
+function theme(t){document.body.classList.toggle('dark',t==='dark');localStorage.setItem('sfViewerTheme',t);
+ document.querySelectorAll('#theme button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
+$('theme').onclick=e=>{const b=e.target.closest('button');if(b)theme(b.dataset.t)};
+theme(localStorage.getItem('sfViewerTheme')||'light');
+
+// đặt lại dữ liệu mẫu: xoá dữ liệu các trang lưu trong phiên
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,2200)}
+$('reset').onclick=()=>{
+ Object.keys(sessionStorage).filter(k=>k.startsWith('sf')).forEach(k=>sessionStorage.removeItem(k));
+ Object.keys(localStorage).filter(k=>k.startsWith('sf')&&k!=='sfViewerTheme').forEach(k=>localStorage.removeItem(k));
+ go(true);toast('Đã đặt lại dữ liệu mẫu')};
+
+go();fit();
+</script>
+</body>
+</html>

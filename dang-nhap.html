@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>SampleFlow - Đăng nhập</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+:root{--side:#1C1D21;--yel:#F5C400;--bg:#F5F4F1;--ink:#1E2433;--mut:#6B7280;--bd:#E6E3DB}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Roboto',sans-serif;background:var(--bg);color:var(--ink);font-size:13.5px;-webkit-font-smoothing:antialiased;min-height:100vh;display:grid;place-items:center;padding:24px}
+.wrap{width:min(1080px,100%);min-height:640px;display:grid;grid-template-columns:1.05fr 1fr;background:#fff;border-radius:28px;overflow:hidden;box-shadow:0 20px 60px rgba(30,25,10,.10)}
+/* bên trái */
+.lp{background:radial-gradient(120% 80% at 0% 0%,#34363F 0%,#1C1D21 60%);color:#fff;padding:40px 44px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:44px;height:44px;border-radius:13px;background:var(--yel);display:grid;place-items:center;color:#000}
+.brand b{font-size:19px;display:block}.brand small{color:#A8A49B;font-size:12.5px}
+.lp h1{font-size:34px;line-height:1.2;margin:56px 0 12px;font-weight:700}
+.lp h1 em{font-style:normal;color:var(--yel)}
+.lp p{color:#BDB8AD;font-size:14px;line-height:1.6;margin:0;max-width:400px}
+.feats{display:flex;flex-direction:column;gap:12px;margin-top:28px}
+.feat{display:flex;align-items:center;gap:12px;font-size:13.5px;color:#E5E2DA}
+.feat i{width:32px;height:32px;border-radius:10px;background:rgba(245,196,0,.14);border:1px solid rgba(245,196,0,.35);display:grid;place-items:center;color:var(--yel);flex:none}
+.feat i svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+/* minh hoạ thẻ RFID */
+.art{margin-top:auto;position:relative;height:150px}
+.card-t{position:absolute;width:210px;height:118px;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between}
+.card-t.a{left:0;bottom:0;background:var(--yel);color:#1C1D21;transform:rotate(-6deg);box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.card-t.b{left:150px;bottom:18px;background:#2A2C33;border:1px solid #3A3D45;color:#fff;transform:rotate(5deg);box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.card-t small{font-size:10.5px;opacity:.7}.card-t b{font-size:13px;letter-spacing:.06em}
+.card-t .chip{width:34px;height:24px;border-radius:5px;background:rgba(0,0,0,.18);display:grid;place-items:center}
+.card-t.b .chip{background:rgba(245,196,0,.2);color:var(--yel)}
+.waves{position:absolute;left:372px;bottom:62px;color:var(--yel);opacity:.8}
+/* bên phải */
+.rp{padding:56px 60px;display:flex;flex-direction:column;justify-content:center}
+.rp h2{font-size:26px;margin:0}.rp .sub{color:var(--mut);margin:6px 0 30px}
+.f{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
+.f label{font-size:12.5px;font-weight:500;color:#374151}
+.in{position:relative}
+.in svg.ic{position:absolute;left:14px;top:13px;color:#A8A49B}
+.in input{width:100%;height:46px;border:1px solid var(--bd);border-radius:12px;padding:0 44px 0 42px;font:14px 'Roboto';color:var(--ink);background:#fff;outline:0;transition:.15s}
+.in input::placeholder{color:#A8A49B}
+.in input:focus{border-color:var(--yel);box-shadow:0 0 0 3px rgba(245,196,0,.22)}
+.eye{position:absolute;right:10px;top:9px;width:28px;height:28px;border:0;background:none;color:#8A8578;cursor:pointer;display:grid;place-items:center;border-radius:8px}
+.eye:hover{background:#F3F2EE}
+.row{display:flex;justify-content:space-between;align-items:center;margin:2px 0 22px;font-size:13px}
+.ck{display:flex;align-items:center;gap:8px;color:#4B5563;cursor:pointer;user-select:none}
+.ck span{width:18px;height:18px;border-radius:50%;border:1.6px solid #BFC3CA;display:grid;place-items:center;font-size:11px;color:#fff;font-weight:700}
+.ck.on span{background:#111;border-color:#111}
+.row a{color:#8A6A00;text-decoration:none;font-weight:500}
+.btn{height:48px;border:0;border-radius:14px;background:var(--yel);color:#000;font:700 14.5px 'Roboto';cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.btn:hover{background:#E8B900}
+.err{display:none;align-items:center;gap:8px;background:#FDECEC;color:#B42318;border-radius:10px;padding:10px 12px;font-size:12.5px;margin-bottom:14px}
+.err.show{display:flex}
+.roles{margin-top:28px;padding:14px 16px;border-radius:14px;background:#FAF9F6;font-size:12.5px;color:#4B5563;line-height:1.6}
+.roles b{color:#1E2433;font-weight:500}
+.foot{margin-top:22px;font-size:12px;color:#9CA3AF;text-align:center}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}.lp{display:none}.rp{padding:40px 28px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <section class="lp">
+  <div class="brand"><div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9zm5-4.5A1.5 1.5 0 1 0 8 10.5 1.5 1.5 0 0 0 8 7.5z"/></svg></div><div><b>SampleFlow</b><small>Kho mẫu BeyondK</small></div></div>
+  <h1>Quản lý kho mẫu<br>bằng <em>thẻ RFID</em></h1>
+  <p>Nhập sản phẩm, gán thẻ sau khi quét và theo dõi từng mẫu của 3 kho LUCKY, MIN, MIT ở cùng một nơi.</p>
+  <div class="feats">
+   <div class="feat"><i><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M10 10v4M13 10v4M16.5 10v4"/></svg></i>Gán thông tin cho nhiều thẻ vừa quét cùng lúc</div>
+   <div class="feat"><i><svg viewBox="0 0 24 24"><path d="M3.5 7.5h17v-3h-17zM5 7.5l.7 11a2 2 0 0 0 2 1.9h8.6a2 2 0 0 0 2-1.9l.7-11"/></svg></i>Nhập danh sách sản phẩm từ file Excel</div>
+   <div class="feat"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i>Cảnh báo sản phẩm sắp hết hạn, đã mở bao bì</div>
+  </div>
+  <div class="art" aria-hidden="true">
+   <div class="card-t a"><div style="display:flex;justify-content:space-between"><small>Thẻ RFID</small><span class="chip"><svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="14" rx="2"/><path d="M7 6v6M11 6v6M15 6v6"/></svg></span></div><b>E200 3412 …4407</b></div>
+   <div class="card-t b"><div style="display:flex;justify-content:space-between"><small>Kho MIN · L6</small><span class="chip"><svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="14" rx="2"/><path d="M7 6v6M11 6v6M15 6v6"/></svg></span></div><b>Trong kho ✓</b></div>
+   <svg class="waves" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12a7 7 0 0 1 14 0M8 12a4 4 0 0 1 8 0"/><circle cx="12" cy="12" r="1"/></svg>
+  </div>
+ </section>
+
+ <section class="rp">
+  <h2>Đăng nhập</h2>
+  <div class="sub">Chào mừng bạn quay lại kho mẫu.</div>
+  <form id="fm" novalidate>
+   <div class="err" id="err"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span>Vui lòng nhập tên đăng nhập và mật khẩu.</span></div>
+   <div class="f"><label for="u">Email hoặc tên đăng nhập</label>
+    <div class="in"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><input id="u" autocomplete="username" placeholder="Nhập email hoặc tên đăng nhập"></div></div>
+   <div class="f"><label for="pw">Mật khẩu</label>
+    <div class="in"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input id="pw" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu">
+     <button type="button" class="eye" id="eye" aria-label="Hiện mật khẩu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+   <div class="row"><label class="ck on" id="rem"><span>✓</span>Ghi nhớ đăng nhập</label><a href="#">Quên mật khẩu?</a></div>
+   <button class="btn" type="submit">Đăng nhập <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </form>
+  <div class="roles"><b>Quản kho</b> xem và sửa được cả 3 kho. <b>Quản kho</b> (LUCKY, MIN, MIT) chỉ thấy sản phẩm và thẻ của kho mình sau khi đăng nhập.</div>
+  <div class="foot">Cần cấp tài khoản? Liên hệ Quản kho.</div>
+ </section>
+</div>
+<script>
+const pw=document.getElementById('pw');
+document.getElementById('eye').onclick=()=>{pw.type=pw.type==='password'?'text':'password'};
+const rem=document.getElementById('rem');rem.onclick=()=>{rem.classList.toggle('on');rem.querySelector('span').textContent=rem.classList.contains('on')?'✓':''};
+document.getElementById('fm').onsubmit=e=>{e.preventDefault();
+ const ok=document.getElementById('u').value.trim()&&pw.value;
+ document.getElementById('err').classList.toggle('show',!ok);
+ if(ok)location.href='tong-quan.html'};
+</script>
+</body>
+</html>
