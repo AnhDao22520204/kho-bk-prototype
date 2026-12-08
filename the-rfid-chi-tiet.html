@@ -183,6 +183,10 @@ const T=[];D.forEach((r,i)=>{const n=1+(i%3);for(let k=1;k<=n;k++){const out=(i%
  T.push({r,epc:'E2003412'+String(r[1]).padStart(14,'0')+String(k).padStart(2,'0'),md:MD[i%MD.length],
  st:lost?'Thất lạc':out?'Đang mượn':'Trong kho',loc:out?'Phiên live · Studio 2':(r[18]||''),mvd:'SPXVN06'+String(r[1]).slice(-8),un:out?'Swatch trên tay host':r[20]==='Đã sử dụng'&&k===1?'Quay review cho KOL':'',
  gan:`${String(1+((i*3+k)%17)).padStart(2,'0')}/11/2026`,by:r[15]||'',scan:`${String(10+((i+k)%8)).padStart(2,'0')}/11/2026 ${8+k}:${String((i*7)%60).padStart(2,'0')}`})}});
+// sản phẩm con (minh hoạ): sản phẩm lớn dán 1 thẻ, mỗi phân loại bên trong có 1 mã con tự sinh = mã SP + số thứ tự
+const CH={0:['SP-0202',[['#03 Rosy Beige',1],['#05 Mauve',2],['#07 Brick',1],['#09 Hip Brown',1]]],5:['SP-0208',[['#01 Natural',1],['#02 Mint',1],['#03 Peach',2]]],6:['SP-0211',[['#01 Neutral',2],['#02 Cool',1],['#03 Warm',1]]],13:['SP-0215',[['Hương Sweet Floral',2],['Hương Fresh Citrus',1]]]};
+Object.entries(CH).forEach(([i,[sp,a]])=>{const t=T.find(x=>x.r===D[i]);if(t)t.ch=a.map(([n,q],k)=>({c:sp+'-'+String(k+1).padStart(2,'0'),n,q}))});
+const chTot=t=>t.ch.reduce((a,x)=>a+x.q,0);
 // hàng không gắn thẻ: 1 dòng = 1 lô, có mã nội bộ NT-… và số lượng nhập tay (dữ liệu minh hoạ)
 let ntSeq=0;const ntCode=()=>'NT-'+String(++ntSeq).padStart(4,'0');
 const mkNT=(r,qty,md,gan,by)=>({r,nt:true,code:ntCode(),qty,epc:'',md,st:'',loc:r[18]||'',mvd:'SPXVN06'+String(r[1]).slice(-8),un:'',gan,by:by||r[15]||'',scan:''});
@@ -228,7 +232,7 @@ function drawT(){const V=view().slice(0,PAGE),N=V.length;
 document.getElementById('th').innerHTML=`<tr><th class="c0"><div class="ck ${SEL.size?'ckall':''}" id="ckAll">${SEL.size?(SEL.size===N?'✓':'–'):''}</div></th><th class="c1"><span class="h">Sản phẩm / Mã EPC<span class="s"></span></span></th>${cols.map(c=>`<th><span class="h">${c[0]}<span class="s"></span></span></th>`).join('')}</tr>`;
 document.getElementById('tb').innerHTML=V.map(([t,i])=>{const s=SEL.has(i);return `<tr class="${s?'sel-r':''}" data-i="${i}">
 <td class="c0"><div class="ck">${s?'✓':''}</div></td>
-<td class="c1"><div class="pr"><div class="th">${t.r[12]?`<img src="${e(t.r[12])}" alt="">`:''}</div><div style="min-width:0"><div class="nm">${e(t.r[3])}</div>${t.nt?`<div class="epc nt"><i>KHÔNG THẺ</i></div>`:`<div class="epc"><i>EPC</i>${t.epc}</div>`}<div class="cano">${e(t.r[2])}</div></div></div></td>
+<td class="c1"><div class="pr"><div class="th">${t.r[12]?`<img src="${e(t.r[12])}" alt="">`:''}</div><div style="min-width:0"><div class="nm">${e(t.r[3])}</div>${t.nt?`<div class="epc nt"><i>KHÔNG THẺ</i></div>`:`<div class="epc"><i>EPC</i>${t.epc}${t.ch?`<b class="chn" title="Thẻ này có ${t.ch.length} sản phẩm con">${t.ch.length} mã con</b>`:''}</div>`}<div class="cano">${e(t.r[2])}</div></div></div></td>
 ${cols.map(c=>`<td>${c[1](t)}</td>`).join('')}</tr>`}).join('');
 drawAct();counts();
 }
@@ -329,6 +333,14 @@ main.dt-on>:not(#detail):not(.topbar){display:none}
 .kv:last-child{border:0}.kv span{color:#8A8F98}.kv div{word-break:break-word}
 .kv a{color:#2563EB;text-decoration:none;word-break:break-all}
 .two{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin-top:14px}
+/* sản phẩm con của 1 thẻ */
+.chbox{margin-top:14px}.chbox p{margin:-4px 0 12px;font-size:12.5px;color:#6B7280}
+.chg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.chi{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid #EEECE6;border-radius:12px;background:#FCFBF8;min-width:0}
+.chi code{flex:none;padding:2px 7px;border-radius:6px;background:#F1EFEA;color:#4B5563;font:500 11.5px ui-monospace,Consolas,monospace}
+.chi b{flex:1;min-width:0;font-size:13px;font-weight:500;color:#1F2937;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chi span{flex:none;font-size:12.5px;color:#6B7280}
+.chn{margin-left:8px;padding:1px 7px;border-radius:999px;background:#FFF4CC;color:#8A6A00;font:500 10.5px Roboto,sans-serif;letter-spacing:0;white-space:nowrap}
 .tl{list-style:none;margin:0;padding:0}
 .tl li{display:grid;grid-template-columns:18px 1fr auto;gap:10px;padding:9px 0;border-bottom:1px dashed #EEECE6;font-size:13px}
 .tl li:last-child{border:0}
@@ -374,10 +386,11 @@ window.showTag=function(idx){
   </div>
  </div>
  <div class="cards">
-  <div class="ic"><h4>Định danh</h4>${kv('Shop ID',v(r[0]))}${kv('Item ID',v(r[1]))}${kv('Mã gốc canonical',v(r[2]))}${kv('Mã vận đơn',t.mvd)}${kv('Tên sản phẩm',v(r[3]))}${kv('Phân loại (màu/size)',v(r[4]))}${kv('Thương hiệu',v(r[5]))}</div>
+  <div class="ic"><h4>Định danh</h4>${kv('Shop ID',v(r[0]))}${kv('Item ID',v(r[1]))}${kv('Mã gốc canonical',v(r[2]))}${kv('Mã vận đơn',t.mvd)}${kv('Tên sản phẩm',v(r[3]))}${kv('Phân loại (màu/size)',t.ch?t.ch.length+' phân loại · xem Sản phẩm con':v(r[4]))}${kv('Thương hiệu',v(r[5]))}</div>
   <div class="ic"><h4>Ngành hàng & bán</h4>${kv('Ngành',v(r[6]))}${kv('Danh mục cấp 1',v(r[7]))}${kv('Danh mục cấp 2',v(r[8]))}${kv('Tên shop',v(r[10]))}${kv('Link sản phẩm',lnk(r[11]))}${kv('Link hình sản phẩm',lnk(r[12]))}${kv('Giá gốc',vnd(r[13]))}${kv('Giá deal',vnd(r[14]))}</div>
   <div class="ic"><h4>Phụ trách, lưu kho & tình trạng</h4>${kv('PIC chính',v(r[15]))}${kv('PIC phụ',v(r[16]))}${kv('Đơn vị',v(r[17]))}${kv('Vị trí',v(r[18]))}${kv('Hạn sử dụng',v(r[19]))}${kv('Tình trạng sử dụng',v(r[20]))}${kv('Ngày mở bao bì',v(r[21]))}${kv('Thời hạn sau mở',v(r[22]))}${kv('Ghi chú tình trạng sản phẩm',v(r[23]))}${kv('Ghi chú sử dụng',v(t.un))}${kv('Ghi chú',v(r[9]))}</div>
  </div>
+ ${t.ch?`<div class="ic chbox"><h4>Sản phẩm con · ${t.ch.length} mã con · ${chTot(t)} món</h4><p>Sản phẩm lớn chỉ dán 1 thẻ này. Mỗi phân loại bên trong có 1 mã con do hệ thống tự sinh.</p><div class="chg">${t.ch.map(x=>`<div class="chi"><code>${x.c}</code><b>${e(x.n)}</b><span>× ${x.q}</span></div>`).join('')}</div></div>`:''}
  <div class="two">
   <div class="ic"><h4>Lịch sử thẻ</h4><ul class="tl">${hist.map(h=>`<li><span class="d ${h[0]}"></span><div>${h[1]}<small>${h[2]}</small></div><time>${h[3]}</time></li>`).join('')}</ul></div>
   <div class="ic"><h4>Các thẻ cùng sản phẩm · ${sibs.length} thẻ</h4><table class="sib">${sibs.map(([x,i])=>`<tr class="${i===idx?'me':''}" onclick="showTag(${i})"><td>${x.nt?x.code+' · SL '+x.qty:x.epc}${i===idx?' <span style="color:#8A6A00">(đang xem)</span>':''}</td><td>${x.nt?'<span class="st2 none">Không thẻ</span>':`<span class="st2 ${stc(x.st)}">${x.st}</span>`}</td><td>${v(x.loc)}</td></tr>`).join('')}</table></div>
